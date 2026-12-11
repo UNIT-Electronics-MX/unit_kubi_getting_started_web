@@ -1,0 +1,75 @@
+:root {
+  color-scheme: light;
+
+  --bg: light-dark(#f4f5f8, #10131d);
+  --surface: light-dark(#fff, #181d2a);
+  --surface-quiet: light-dark(#f6f7fa, #1e2535);
+  --ink: light-dark(#1b234d, #f2f4fb);
+  --muted: light-dark(#535c70, #b4bdd1);
+  --line: light-dark(#dee2eb, #333c51);
+  --line-strong: light-dark(#aeb8cd, #5d6b86);
+
+  --copper: light-dark(#b64400, #ff984b);
+  --copper-strong: light-dark(#a53b00, #ffab70);
+  --copper-soft: light-dark(#fff0e5, #38271f);
+  --unit-orange: #ff7900;
+  --unit-on-orange: #20162a;
+  --on-accent: light-dark(#fff, #231711);
+
+  --ok: light-dark(#187746, #6ed8a0);
+  --ok-strong: light-dark(#155d37, #a0e8ba);
+  --ok-soft: light-dark(#e8f5ed, #193229);
+  --warn: light-dark(#8a4900, #f2bc6f);
+  --warning-strong: light-dark(#734000, #ffd89c);
+  --warning-soft: light-dark(#fff4de, #3b2d1d);
+  --danger: light-dark(#a82422, #ff9b95);
+  --danger-soft: light-dark(#fff0ef, #40252c);
+  --info: light-dark(#2352a2, #9fbfff);
+  --info-soft: light-dark(#edf3ff, #242f49);
+
+  --pcb: #182243;
+  --pcb-edge: #293558;
+  --silk: #f4f6ff;
+  --silk-dim: #bac5e1;
+  --pad: #ffae65;
+  --w-gnd: light-dark(#293446, #b9c7dc);
+  --w-vcc: light-dark(#bb3c35, #ff8d84);
+  --w-scl: light-dark(#a26a00, #f9c751);
+  --w-sda: light-dark(#2563c9, #89afff);
+  --w-res: light-dark(#c55b18, #ffa566);
+  --w-sig1: var(--w-scl);
+  --w-sig2: light-dark(#7b3fc4, #c6a6ff);
+  --w-sig3: light-dark(#0d7f79, #6fd6cf);
+  --w-sig4: var(--w-res);
+  --w-sig5: light-dark(#b0307a, #ff9ccf);
+  --term-bg: #111624;
+  --term-ink: #dbe2f2;
+  --code-bg: light-dark(#f6f7fa, #101521);
+
+  --shadow-s: 0 2px 12px rgb(17 24 48 / .07);
+  --shadow-m: 0 10px 30px rgb(17 24 48 / .10);
+  --shadow-l: 0 24px 60px rgb(17 24 48 / .16);
+  --font-body: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --leading: 1.55;
+  --radius-s: 5px;
+  --radius-m: 8px;
+  --radius-l: 12px;
+  --gutter: clamp(12px, 3vw, 28px);
+  --anchor-offset: 84px;
+  --focus-ring: 2px solid var(--copper);
+}
+
+:root[data-theme="dark"] { color-scheme: dark; }
+
+@media (max-width: 900px) {
+  :root { --anchor-offset: 125px; }
+}
+
+@media (max-width: 540px) {
+  :root { --anchor-offset: 150px; }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) { color-scheme: dark; }
+}
