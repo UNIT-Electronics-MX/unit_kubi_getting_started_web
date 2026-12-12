@@ -23,12 +23,13 @@
 .axisGizmo svg { display: block; }
 .status {
   position: absolute; inset: auto 12px 10px; width: fit-content; max-width: calc(100% - 24px); margin: auto;
-  padding: 5px 9px; border: 1px solid #4b5b70; border-radius: 7px; background: #1f2937; color: #fff;
+  padding: 6px 14px; border: 1px solid var(--card-border); border-radius: 999px; background: rgb(255 255 255 / .92); color: var(--ink-soft);
+  box-shadow: var(--shadow-card);
   text-align: center; font-size: .875rem;
 }
 .toolbar {
   display: flex; align-items: center; gap: 10px; justify-content: space-between;
-  padding: 8px 12px; border-block-start: 1px solid #d7dde3; background: var(--surface);
+  padding: 10px 12px; border-block-start: 1px solid var(--card-border); background: var(--surface);
 }
 .playback, .fullscreen {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -37,11 +38,11 @@
   background: var(--tile); color: var(--ink-soft);
   font: 650 .8125rem/1.2 var(--font-body, system-ui); cursor: pointer;
 }
-.playback { background: var(--copper-soft); color: #763900; border-color: #f1d1b3; }
-.playback:hover:not(:disabled) { background: #ffe4cb; }
+.playback { background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent-line); border-radius: 999px; padding-inline: 14px; }
+.playback:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: #fff; }
 .playback:disabled { opacity: .5; cursor: default; }
 .playback svg { inline-size: 16px; block-size: 16px; fill: currentColor; }
-.fullscreen { margin-inline-start: auto; }
+.fullscreen { margin-inline-start: auto; border-radius: 999px; padding-inline: 14px; background: var(--surface); }
 .fullscreen:hover { background: var(--bg); }
 .fullscreen svg { inline-size: 17px; block-size: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .hint { margin-inline-start: auto; font-size: .75rem; color: var(--muted); }

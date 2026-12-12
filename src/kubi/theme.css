@@ -33,10 +33,19 @@
   --font-body: "Inter", "Helvetica Neue", Arial, sans-serif;
   --font-head: "Inter", "Helvetica Neue", Arial, sans-serif;
   --focus-ring: 2px solid #ff7900;
+
+  --accent: #ff7900;
+  --accent-ink: #8a3d00;
+  --accent-soft: #fff4ea;
+  --accent-line: #ffd6b0;
+  --shadow-card: 0 1px 2px rgb(17 24 39 / .04), 0 4px 16px rgb(17 24 39 / .05);
+  --shadow-lift: 0 2px 4px rgb(17 24 39 / .05), 0 12px 28px rgb(17 24 39 / .09);
 }
 
 body {
   padding: 0;
-  background: var(--bg);
+  background:
+    radial-gradient(circle at 1px 1px, rgb(17 24 39 / .055) 1px, transparent 0) 0 0 / 22px 22px,
+    var(--bg);
   font-size: 15.5px;
 }

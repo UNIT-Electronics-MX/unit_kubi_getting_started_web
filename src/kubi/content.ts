@@ -43,7 +43,7 @@ export const steps = assembly.pasos.map(({ paso, piezas, inicio_s, fin_s }, inde
 
 export const fullClip = { start: steps[0]!.clip.start, end: assembly.duracion_s };
 
-export const electronics = [
+export const electronics: [quantity: string, name: string, image?: string][] = [
   ["1", "UNIT Pulsar ESP32-H2 o ESP32-C6", "pulsar"],
   ["1", "Batería LiPo de 3.7 V y 400 mAh", "battery"],
   ["1", "OLED SSD1306 de 0.96″, 128 × 64", "oled"],

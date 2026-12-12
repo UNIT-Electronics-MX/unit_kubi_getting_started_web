@@ -1,6 +1,7 @@
 import scan from "./examples/kubi_i2c.ino?raw";
 import oled from "./examples/kubi_oled.ino?raw";
 import motion from "./examples/kubi_movimiento.ino?raw";
+import type { LessonStep } from "./Lesson";
 import s from "./Kubi.module.css";
 
 const examples = [
@@ -27,33 +28,36 @@ const examples = [
   },
 ];
 
-export function Examples() {
-  return (
-    <>
-      <h1 tabIndex={-1}>Prueba los módulos de Kubi</h1>
-      <p>Carga los ejemplos en orden. Primero comprueba que Arduino detecte los dos módulos, luego prueba la pantalla y el sensor por separado. Los sketches usan los pines de Kubi Basic para Pulsar ESP32-H2 y ESP32-C6.</p>
-      <ol>
+export const exampleSteps: LessonStep[] = [
+  {
+    title: "Prepara la carga",
+    intro: "Carga los ejemplos en orden: primero comprueba que Arduino detecte los dos módulos, luego prueba la pantalla y el sensor por separado. Los sketches usan los pines de Kubi Basic para Pulsar ESP32-H2 y ESP32-C6.",
+    body: (
+      <ol className={s.numbered}>
         <li>Selecciona tu placa y puerto en Arduino IDE. Consulta la <a href="#kubi/configuracion">configuración inicial</a> si es tu primera carga.</li>
         <li>Instala las bibliotecas del ejemplo. Descarga el archivo y guárdalo en una carpeta con el mismo nombre, sin la extensión <code>.ino</code>.</li>
         <li>Abre el sketch y cárgalo. La carga reemplaza el programa que esté en la placa.</li>
       </ol>
-      {examples.map(({ title, file, description, libraries, code }, index) => (
-        <section key={file} className={s.example}>
-          <h2>{index + 1}. {title}</h2>
-          <p>{description}</p>
-          <p><strong>Bibliotecas</strong> · {libraries}</p>
-          <a className={s.download} href={`data:text/plain;charset=utf-8,${encodeURIComponent(code)}`} download={file}>Descargar {file}</a>
-          <details>
-            <summary>Ver código</summary>
-            <pre><code>{code}</code></pre>
-          </details>
-        </section>
-      ))}
-      <p>Si falta algún dispositivo en el escaneo, revisa los arneses en <a href="#kubi/conexiones">Cableado</a>.</p>
-      <div className={s.actions}>
-        <a className={s.btnGhost} href="#kubi/configuracion">← Configurar Arduino</a>
-        <a className={s.btnPrimary} href="#kubi/firmware">Cargar el programa de Kubi →</a>
+    ),
+  },
+  ...examples.map(({ title, file, description, libraries, code }, index) => ({
+    title,
+    intro: description,
+    body: (
+      <div className={s.exampleSplit}>
+        <div className={s.exampleMeta}>
+          <div className={s.exampleFact}><span>Archivo</span><code>{file}</code></div>
+          <div className={s.exampleFact}><span>Bibliotecas</span>{libraries}</div>
+          <a className={s.btnPrimary} href={`data:text/plain;charset=utf-8,${encodeURIComponent(code)}`} download={file}>↓ Descargar {file}</a>
+          {index === 0 && (
+            <aside className={s.tip} data-tone="warn">
+              <strong>¿Falta un dispositivo?</strong>
+              <p>Revisa los arneses en <a href="#kubi/conexiones">Cableado y pines</a>.</p>
+            </aside>
+          )}
+        </div>
+        <pre className={s.code}><code>{code}</code></pre>
       </div>
-    </>
-  );
-}
+    ),
+  })),
+];
