@@ -1,0 +1,103 @@
+{
+  "modelo": "kubi",
+  "fps": 25,
+  "duracion_s": 48.44,
+  "pasos": [
+    {
+      "paso": 1,
+      "titulo": "Unir el DisplayHolder al BatteryHolder",
+      "piezas": [
+        "BatteryHolder",
+        "DisplayHolder"
+      ],
+      "inicio_s": 0.04,
+      "fin_s": 5.22
+    },
+    {
+      "paso": 2,
+      "titulo": "Soldar la pantalla OLED al expansor I2C con bus QWIIC",
+      "piezas": [
+        "Pantalla OLED SSD1306",
+        "Expansor I2C QWIIC"
+      ],
+      "inicio_s": 5.24,
+      "fin_s": 10.42
+    },
+    {
+      "paso": 3,
+      "titulo": "Colocar la pantalla en el DisplayHolder y fijarla con 2 tornillos M1.2x4",
+      "piezas": [
+        "Pantalla OLED + expansor",
+        "2 × tornillo M1.2x4"
+      ],
+      "inicio_s": 10.44,
+      "fin_s": 15.62
+    },
+    {
+      "paso": 4,
+      "titulo": "Colocar el BMI270 en el SensorHolder y fijarlo con 2 tornillos M2x5",
+      "piezas": [
+        "SensorHolder",
+        "BMI270",
+        "2 × tornillo M2x5"
+      ],
+      "inicio_s": 15.64,
+      "fin_s": 20.82
+    },
+    {
+      "paso": 5,
+      "titulo": "Unir el SensorHolder al BatteryHolder",
+      "piezas": [
+        "Conjunto SensorHolder + BMI270"
+      ],
+      "inicio_s": 20.84,
+      "fin_s": 26.02
+    },
+    {
+      "paso": 6,
+      "titulo": "Insertar la batería LiPo en el BatteryHolder",
+      "piezas": [
+        "Batería LiPo 3.7 V 400 mAh"
+      ],
+      "inicio_s": 26.04,
+      "fin_s": 31.22
+    },
+    {
+      "paso": 7,
+      "titulo": "Fijar el Pulsar al BatteryHolder con 2 tornillos M2x5",
+      "piezas": [
+        "UNIT Pulsar",
+        "2 × tornillo M2x5"
+      ],
+      "inicio_s": 31.24,
+      "fin_s": 36.42
+    },
+    {
+      "paso": 8,
+      "titulo": "Colocar el conjunto electrónico dentro del Front",
+      "piezas": [
+        "Front"
+      ],
+      "inicio_s": 36.44,
+      "fin_s": 41.62
+    },
+    {
+      "paso": 9,
+      "titulo": "Colocar las dos MergePiece en los costados del Front",
+      "piezas": [
+        "MergePiece × 2"
+      ],
+      "inicio_s": 41.64,
+      "fin_s": 46.82
+    },
+    {
+      "paso": 10,
+      "titulo": "Cerrar con la tapa Back",
+      "piezas": [
+        "Back"
+      ],
+      "inicio_s": 46.84,
+      "fin_s": 48.44
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+.stage {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  block-size: 100%;
+  min-block-size: 0;
+  overflow: hidden;
+}
+.canvas {
+  position: relative;
+  isolation: isolate;
+  min-block-size: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 42%, #fff9, transparent 74%),
+    radial-gradient(circle at 1px 1px, #697a8c30 1px, transparent 0) 0 0 / 20px 20px,
+    #edf0f2;
+}
+.viewer { display: block; inline-size: 100%; block-size: 100%; --progress-bar-color: var(--copper); }
+.axisGizmo {
+  position: absolute; inset-block-start: 8px; inset-inline-end: 8px;
+  pointer-events: none;
+}
+.axisGizmo svg { display: block; }
+.status {
+  position: absolute; inset: auto 12px 10px; width: fit-content; max-width: calc(100% - 24px); margin: auto;
+  padding: 5px 9px; border: 1px solid #4b5b70; border-radius: 7px; background: #1f2937; color: #fff;
+  text-align: center; font-size: .875rem;
+}
+.toolbar {
+  display: flex; align-items: center; gap: 10px; justify-content: space-between;
+  padding: 8px 12px; border-block-start: 1px solid #d7dde3; background: var(--surface);
+}
+.playback, .fullscreen {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-block-size: 40px; padding: 7px 11px;
+  border: 1px solid var(--card-border); border-radius: 8px;
+  background: var(--tile); color: var(--ink-soft);
+  font: 650 .8125rem/1.2 var(--font-body, system-ui); cursor: pointer;
+}
+.playback { background: var(--copper-soft); color: #763900; border-color: #f1d1b3; }
+.playback:hover:not(:disabled) { background: #ffe4cb; }
+.playback:disabled { opacity: .5; cursor: default; }
+.playback svg { inline-size: 16px; block-size: 16px; fill: currentColor; }
+.fullscreen { margin-inline-start: auto; }
+.fullscreen:hover { background: var(--bg); }
+.fullscreen svg { inline-size: 17px; block-size: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hint { margin-inline-start: auto; font-size: .75rem; color: var(--muted); }
+@media (max-width: 600px) {
+  .fullscreen span, .hint { display: none; }
+  .axisGizmo svg { inline-size: 68px; block-size: 68px; }
+}

@@ -1,9 +1,9 @@
 {
-  "name": "unit-smarthome-getting-started",
+  "name": "unit-kubi-getting-started",
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
-  "description": "UNIT Smart Home: primeros pasos. Carga de firmware, armado, pines y conexiones en una sola página.",
+  "description": "Guía interactiva de UNIT Kubi Desk Pet para el ensamble 3D, la impresión, las conexiones y la configuración.",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -17,12 +17,9 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@gltf-transform/core": "4.5.1",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.1.2",
-    "gltfpack": "1.3.0",
-    "occt-import-js": "0.0.23",
     "typescript": "6.0.3",
     "vite": "8.3.4"
   }

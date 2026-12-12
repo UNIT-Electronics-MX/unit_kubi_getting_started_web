@@ -1,8 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { KubiApp } from "./kubi/KubiApp";
 import "./styles/tokens.css";
 import "./styles/base.css";
-import "./taller/theme.css";
-import { TallerApp } from "./taller/TallerApp";
+import "./kubi/theme.css";
 
-createRoot(document.getElementById("root")!).render(<StrictMode><TallerApp /></StrictMode>);
+createRoot(document.getElementById("root")!).render(<StrictMode><KubiApp /></StrictMode>);
