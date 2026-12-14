@@ -47,7 +47,7 @@ export function Viewer3D({ clip, file, alt, onSwitch, isolated = false, orbit = 
       // El frente y la tapa comparten este material en el ensamble y en las piezas sueltas.
       const shell = viewer.model?.getMaterialByName("ABS (azul)");
       if (shell?.isLoaded) {
-        shell.pbrMetallicRoughness.setBaseColorFactor("#bcb8b1");
+        shell.pbrMetallicRoughness.setBaseColorFactor("#54738f");
         shell.pbrMetallicRoughness.setRoughnessFactor(0.92);
       }
       setModel(isolated || viewer.availableAnimations.length ? "ready" : "error");
