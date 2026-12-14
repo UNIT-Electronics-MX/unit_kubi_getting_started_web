@@ -9,7 +9,7 @@ const instructions = [
   "Coloca el soporte de pantalla sobre el soporte de batería. Con el cautín, funde uniformemente los puntos de contacto de los dos soportes.",
   "A la izquierda, suelda la pantalla OLED al expansor I²C QWIIC. A la derecha, suelda el conector PH 2.0 de dos pines a la Pulsar con la batería y el USB desconectados.",
   "Inserta la pantalla por detrás del soporte de pantalla. Alinea los dos orificios y fija la pantalla con dos tornillos M1.2 × 4 mm. Aprieta solo hasta que quede firme.",
-  "Orienta el BMI270 como aparece en las imágenes y fíjalo al soporte del sensor con dos tornillos M2 × 5 mm.",
+  "Con el sensor desconectado, se recomienda unir con una gota de estaño los dos contactos del puente SB2, marcado «I²C Pull ups», para activar las resistencias pull-up de SDA y SCL. Orienta el BMI270 como aparece en las imágenes y fíjalo al soporte del sensor con dos tornillos M2 × 5 mm.",
   "Acopla el soporte del sensor al soporte de batería y une los puntos de contacto de ambos soportes con el cautín.",
   "Desliza la batería LiPo de 3.7 V y 400 mAh dentro del soporte de batería. Deja el conector accesible para el cableado.",
   "Fija la Pulsar al soporte de batería con dos tornillos M2 × 5 mm. Conecta un cable QWIIC de la Pulsar al expansor de la pantalla y otro del expansor al BMI270. Verifica la polaridad y enchufa la LiPo al conector PH 2.0 de la Pulsar.",

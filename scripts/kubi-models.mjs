@@ -66,8 +66,12 @@ function exportModel(name, roots) {
     return index;
   }
   const center = (id) => bounds(id).getCenter(new Vector3());
+  const sensorMount = name === "montaje-bmi270";
+  const assemblyCenter = sensorMount
+    ? roots.reduce((box, id) => box.union(bounds(id)), new Box3()).getCenter(new Vector3())
+    : undefined;
   for (const id of roots) {
-    const shift = center(id).negate();
+    const shift = (assemblyCenter?.clone() ?? center(id)).negate();
     const scale = 0.001;
     const group = { children: [copyNode(id)], scale: [scale, scale, scale] };
     if (name === "soldadura") {
@@ -82,13 +86,15 @@ function exportModel(name, roots) {
     out.scenes[0].nodes.push(out.nodes.push(group) - 1);
   }
 
-  if (name === "soldadura") {
-    const animation = { name: "OLED y Pulsar", channels: [], samplers: [] };
+  if (name === "soldadura" || sensorMount) {
+    const animation = { name: sensorMount ? "Montaje del BMI270" : "OLED y Pulsar", channels: [], samplers: [] };
     out.animations = [animation];
     function move(id, offset, times) {
       const node = indices.get(id);
       const final = out.nodes[node].translation;
       const initial = final.map((v, i) => v + offset[i]);
+      // El visor encuadra la pose inicial, con espacio para el sensor y los tornillos separados.
+      if (sensorMount) out.nodes[node].translation = initial;
       const frames = [initial, initial, final, final];
       const input = out.accessors.push({ type: "SCALAR", componentType: 5126, count: 4,
         min: [0], max: [times[3]], bufferView: append(Buffer.from(new Float32Array(times).buffer)) }) - 1;
@@ -97,9 +103,15 @@ function exportModel(name, roots) {
       const sampler = animation.samplers.push({ input, output }) - 1;
       animation.channels.push({ sampler, target: { node, path: "translation" } });
     }
-    // Las posiciones finales son las del CAD. El expansor y el PH tienen ejes locales distintos.
-    move(67, [0, 0, -16], [0, 0.3, 2.3, 5.18]);
-    move(336, [0, -14, 0], [0, 2.6, 4.8, 5.18]);
+    if (sensorMount) {
+      // Acerca el sensor al soporte y coloca los tornillos una vez alineados los orificios.
+      move(602, [0, 0, -18], [0, 0.35, 2.3, 5.18]);
+      for (const screw of [637, 640]) move(screw, [0, 0, -30], [0, 2.55, 4.75, 5.18]);
+    } else {
+      // Las posiciones finales son las del CAD. El expansor y el PH tienen ejes locales distintos.
+      move(67, [0, 0, -16], [0, 0.3, 2.3, 5.18]);
+      move(336, [0, -14, 0], [0, 2.6, 4.8, 5.18]);
+    }
   }
 
   if (name === "cables") addQwiicPair(out, append);
@@ -138,3 +150,4 @@ if (process.argv.includes("--enchufes") && !nodes[650].children) {
 
 for (const [name, roots] of Object.entries(components)) exportModel(name, roots);
 exportModel("soldadura", [10, 67, 475]);
+exportModel("montaje-bmi270", [626, 602, 637, 640]);

@@ -120,14 +120,18 @@ export function KubiApp() {
   );
 }
 
-const solderClip = { start: 0, end: 5.18 };
+const detailClip = { start: 0, end: 5.18 };
+const stepDetails: Record<number, { file: string; alt: string; orbit: string }> = {
+  2: { file: "piezas/soldadura.glb", alt: "OLED con expansor y Pulsar con conector PH 2.0", orbit: "159deg 65deg auto" },
+  4: { file: "piezas/montaje-bmi270.glb", alt: "Montaje del sensor BMI270 en su soporte con dos tornillos", orbit: "145deg 72deg auto" },
+};
 
 function Assembly({ step, part, overview }: { overview: boolean; step: (typeof steps)[number] | undefined; part: (typeof parts)[number] | undefined }) {
   const inventory = useInventory();
   const home = !step && !part;
   const isolated = !!part && !overview;
-  const solder = step?.number === 2;
-  const file = isolated ? `piezas/${part.id}.glb` : solder ? "piezas/soldadura.glb" : "kubi-ensamble-cableado.glb";
+  const detail = step && stepDetails[step.number];
+  const file = isolated ? `piezas/${part.id}.glb` : detail?.file ?? "kubi-ensamble-cableado.glb";
   const index = part ? parts.indexOf(part) : -1;
   const previous = parts[index - 1];
   const next = parts[index + 1];
@@ -138,10 +142,9 @@ function Assembly({ step, part, overview }: { overview: boolean; step: (typeof s
     lessonBody.current?.scrollTo(0, 0);
     setWiringView("general");
   }, [step, part]);
-  let orbit: string | undefined;
+  let orbit = detail?.orbit;
   if (isolated && part.id === "cables") orbit = "20deg 28deg auto";
   if (isolated && ["pulsar", "qwiic", "bmi270"].includes(part.id)) orbit = "155deg 72deg auto";
-  if (solder) orbit = "159deg 65deg auto";
   if (step && step.number >= 7 && step.number <= 9) {
     orbit = wiringViews[step.number === 7 ? wiringView : "general"].orbit;
   }
@@ -195,9 +198,9 @@ function Assembly({ step, part, overview }: { overview: boolean; step: (typeof s
       </header>
       <section ref={bench} className={s.bench} aria-label="Modelo de ensamble">
         <Viewer3D key={home ? "inicio" : file} file={file} isolated={isolated}
-          alt={isolated ? part.name : solder ? "OLED con expansor y Pulsar con conector PH 2.0" : "Kubi Basic en 3D"}
+          alt={isolated ? part.name : detail?.alt ?? "Kubi Basic en 3D"}
           onSwitch={part ? () => { window.location.hash = partLink(part) + (overview ? "" : "/completo"); } : undefined}
-          clip={solder ? solderClip : step?.clip ?? fullClip} orbit={orbit} target={target}
+          clip={detail ? detailClip : step?.clip ?? fullClip} orbit={orbit} target={target}
           playbackLabel={step ? "Reproducir paso" : "Ver armado completo"} />
       </section>
       <section className={s.lessonBody} ref={lessonBody} aria-label={step ? "Instrucciones del paso" : part ? "Ficha de la pieza" : "Contenido del kit"}>
@@ -205,7 +208,23 @@ function Assembly({ step, part, overview }: { overview: boolean; step: (typeof s
           <>
             <h2 className={s.sectionLabel}>Qué hacer</h2>
             <ol className={s.actionList}>
-              {actions(step.text).map((action) => <li key={action}>{action}</li>)}
+              {actions(step.text).map((action, index) => (
+                <li key={action}>
+                  {action}
+                  {step.number === 4 && index === 0 && (
+                    <>
+                      <figure className={s.solderingDetail}>
+                        <img src={kubiAsset("assembly/Step4-2.png")} width="379" height="322"
+                          alt="Los dos contactos del puente SB2 del BMI270, marcados con un círculo rojo." />
+                        <span className={s.solderingMark} aria-hidden="true" />
+                      </figure>
+                      <a href="https://unit-electronics-mx.github.io/unit_devlab_i2c_bmi270_6_axis_imu_sensor/hardware/unit_datasheet_v_0_0_1_ue0068_bmi270.pdf#page=6">
+                        Ver la ubicación del puente SB2 en el manual del BMI270 (PDF)
+                      </a>
+                    </>
+                  )}
+                </li>
+              ))}
             </ol>
             <div className={s.stepParts}>
               <h2 className={s.sectionLabel}>Piezas de este paso</h2>

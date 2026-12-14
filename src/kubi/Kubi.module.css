@@ -163,6 +163,14 @@
   color: var(--accent-ink); font: 600 .78rem/1 var(--font-mono);
 }
 
+.solderingDetail { position: relative; max-inline-size: 280px; margin: 10px 0 6px; }
+.solderingDetail img { display: block; inline-size: 100%; block-size: auto; }
+.solderingMark {
+  position: absolute; left: 71%; top: 52.8%; inline-size: 6.9%; aspect-ratio: 1;
+  transform: translate(-50%, -50%); border: 2px solid #e91d2d; border-radius: 50%;
+  box-shadow: 0 0 0 1px #fff; pointer-events: none;
+}
+
 .stepParts { margin-block: 4px 0; }
 .stepParts ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .stepParts li {
