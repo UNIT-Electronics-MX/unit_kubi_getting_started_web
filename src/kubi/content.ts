@@ -6,22 +6,22 @@ export const library = "https://github.com/UNIT-Electronics-MX/unit_devlab_bl_li
 export const controller = "https://unit-electronics-mx.github.io/unit_devlab_bl_library/";
 
 const instructions = [
-  "Coloca el DisplayHolder sobre el BatteryHolder. Con el cautín, funde uniformemente los puntos de contacto de los dos soportes.",
-  "Suelda la pantalla OLED directamente al expansor I²C con bus QWIIC. Suelda el conector PH 2.0 de dos pines a la Pulsar con la batería y el USB desconectados.",
-  "Inserta la pantalla por detrás del DisplayHolder. Alinea los dos orificios y fija la pantalla con dos tornillos M1.2 × 4 mm. Aprieta solo hasta que quede firme.",
-  "Orienta el BMI270 como aparece en las imágenes y fíjalo al SensorHolder con dos tornillos M2 × 5 mm.",
-  "Acopla el SensorHolder al BatteryHolder y une los puntos de contacto de ambos soportes con el cautín.",
-  "Desliza la batería LiPo de 3.7 V y 400 mAh dentro del BatteryHolder. Deja el conector accesible para el cableado.",
-  "Fija la Pulsar al BatteryHolder con dos tornillos M2 × 5 mm. Conecta un cable QWIIC de la Pulsar al expansor de la pantalla y otro del expansor al BMI270. Verifica la polaridad y enchufa la LiPo al conector PH 2.0 de la Pulsar.",
+  "Coloca el soporte de pantalla sobre el soporte de batería. Con el cautín, funde uniformemente los puntos de contacto de los dos soportes.",
+  "A la izquierda, suelda la pantalla OLED al expansor I²C QWIIC. A la derecha, suelda el conector PH 2.0 de dos pines a la Pulsar con la batería y el USB desconectados.",
+  "Inserta la pantalla por detrás del soporte de pantalla. Alinea los dos orificios y fija la pantalla con dos tornillos M1.2 × 4 mm. Aprieta solo hasta que quede firme.",
+  "Orienta el BMI270 como aparece en las imágenes y fíjalo al soporte del sensor con dos tornillos M2 × 5 mm.",
+  "Acopla el soporte del sensor al soporte de batería y une los puntos de contacto de ambos soportes con el cautín.",
+  "Desliza la batería LiPo de 3.7 V y 400 mAh dentro del soporte de batería. Deja el conector accesible para el cableado.",
+  "Fija la Pulsar al soporte de batería con dos tornillos M2 × 5 mm. Conecta un cable QWIIC de la Pulsar al expansor de la pantalla y otro del expansor al BMI270. Verifica la polaridad y enchufa la LiPo al conector PH 2.0 de la Pulsar.",
   "Introduce el conjunto electrónico en la carcasa frontal. Alinea la pantalla con la abertura y acomoda los cables QWIIC y el de la batería dentro de la carcasa.",
-  "Inserta las dos MergePiece en los costados de la carcasa frontal para fijar la estructura.",
+  "Inserta las dos piezas laterales en los costados de la carcasa frontal para fijar la estructura.",
   "Coloca la tapa trasera y comprueba que los cables queden libres.",
 ];
 
 const titles = [
   "Une los soportes de pantalla y batería",
-  "Suelda la pantalla y el conector PH 2.0",
-  "Fija la pantalla al DisplayHolder",
+  "Prepara la OLED y la Pulsar",
+  "Fija la pantalla en su soporte",
   "Monta el BMI270 en su soporte",
   "Une los soportes de sensor y batería",
   "Inserta la batería",
@@ -31,10 +31,103 @@ const titles = [
   "Cierra la carcasa",
 ];
 
-export const steps = assembly.pasos.map(({ paso, piezas, inicio_s, fin_s }, index) => ({
+export type Part = {
+  id: string;
+  name: string;
+  label: string;
+  quantity: number;
+  perStep?: number;
+  role: string;
+  specs: [string, string][];
+  steps: number[];
+  image?: string;
+  file?: string;
+};
+
+const printSpecs: Part["specs"] = [["Material", "PLA"], ["Relleno", "10 %"]];
+
+export const parts: Part[] = [
+  {
+    id: "pulsar", name: "UNIT Pulsar ESP32-H2 o ESP32-C6", label: "Pulsar", quantity: 1,
+    role: "El cerebro de Kubi: ejecuta el programa, lee el sensor, dibuja en la pantalla y carga la batería por USB-C.",
+    image: kubiAsset("bom/pulsar.png"), specs: [["Chip", "ESP32-H2 o C6"], ["Puerto", "USB-C"]], steps: [2, 7],
+  },
+  {
+    id: "battery", name: "Batería LiPo de 3.7 V y 400 mAh", label: "Batería LiPo", quantity: 1,
+    role: "Alimenta a Kubi sin cable. Se conecta a la Pulsar con el conector PH 2.0.",
+    image: kubiAsset("bom/battery.png"), specs: [["Voltaje", "3.7 V"], ["Capacidad", "400 mAh"], ["Conector", "PH 2.0"]], steps: [6, 7],
+  },
+  {
+    id: "oled", name: "OLED SSD1306 de 0.96″, 128 × 64", label: "Pantalla OLED", quantity: 1,
+    role: "La cara de Kubi: aquí aparecen las expresiones, los mensajes y la hora.",
+    image: kubiAsset("bom/oled.png"), specs: [["Resolución", "128 × 64"], ["Tamaño", "0.96″"], ["I²C", "0x3C"]], steps: [2, 3],
+  },
+  {
+    id: "qwiic", name: "Expansor I²C con bus QWIIC", label: "Expansor I²C", quantity: 1,
+    role: "Reparte el bus I²C: la pantalla va soldada a él y por sus conectores QWIIC llegan la Pulsar y el sensor.",
+    image: kubiAsset("bom/qwiic.png"), specs: [["Bus", "I²C"], ["Conector", "QWIIC"]], steps: [2, 3, 7],
+  },
+  {
+    id: "bmi270", name: "Sensor inercial BMI270", label: "Sensor BMI270", quantity: 1,
+    role: "Detecta movimiento e inclinación para que Kubi reaccione cuando lo mueves.",
+    image: kubiAsset("bom/bmi270.png"), specs: [["Mide", "Aceleración y giro"], ["I²C", "0x69"]], steps: [4, 5, 7],
+  },
+  {
+    id: "cables", name: "Cables QWIIC", label: "Cables QWIIC", quantity: 2,
+    role: "Unen la Pulsar, el expansor y el sensor sin soldar: solo se enchufan.",
+    specs: [["Conexión", "Sin soldar"]], steps: [7],
+  },
+  {
+    id: "ph2", name: "Conector PH 2.0 mm de dos pines", label: "Conector PH 2.0", quantity: 1,
+    role: "Se suelda a la Pulsar para enchufar la batería. Respeta la polaridad: + a VBAT y − a GND.",
+    specs: [["Pines", "2"], ["Paso", "2.0 mm"]], steps: [2],
+  },
+  {
+    id: "screw-m12x4", name: "Tornillos M1.2 × 4 mm para la OLED", label: "Tornillos M1.2 × 4 mm", quantity: 2,
+    role: "Tornillos pequeños que sujetan la pantalla OLED al soporte de pantalla.",
+    image: kubiAsset("bom/screw-m12x4.png"), specs: [["Medida", "M1.2 × 4 mm"]], steps: [3],
+  },
+  {
+    id: "screw-m2x5", name: "Tornillos M2 × 5 mm para el sensor y la Pulsar", label: "Tornillos M2 × 5 mm", quantity: 4, perStep: 2,
+    role: "Fijan el BMI270 a su soporte y la Pulsar al soporte de batería.",
+    image: kubiAsset("bom/screw-m2x5.png"), specs: [["Medida", "M2 × 5 mm"]], steps: [4, 7],
+  },
+  {
+    id: "Front", name: "Carcasa frontal", label: "Carcasa frontal", quantity: 1,
+    role: "La carcasa principal, con la abertura por donde se ve la pantalla.",
+    image: kubiAsset("bom/front.png"), file: "Front.stl", specs: printSpecs, steps: [8, 9],
+  },
+  {
+    id: "Back", name: "Tapa trasera", label: "Tapa trasera", quantity: 1,
+    role: "Tapa trasera que cierra a Kubi al final del armado.",
+    image: kubiAsset("bom/back.png"), file: "Back.stl", specs: printSpecs, steps: [10],
+  },
+  {
+    id: "BatteryHolder", name: "Soporte de batería", label: "Soporte de batería", quantity: 1,
+    role: "La base interna: aloja la batería y sobre ella se montan la Pulsar y los demás soportes.",
+    image: kubiAsset("bom/batteryholder.png"), file: "BatteryHolder.stl", specs: printSpecs, steps: [1, 5, 6, 7],
+  },
+  {
+    id: "DisplayHolder", name: "Soporte de pantalla", label: "Soporte de pantalla", quantity: 1,
+    role: "Sostiene la pantalla OLED en su lugar detrás de la carcasa frontal.",
+    image: kubiAsset("bom/displayholder.png"), file: "DisplayHolder.stl", specs: printSpecs, steps: [1, 3],
+  },
+  {
+    id: "SensorHolder", name: "Soporte de sensor", label: "Soporte de sensor", quantity: 1,
+    role: "Sostiene el BMI270 y se une al soporte de batería.",
+    image: kubiAsset("bom/sensorholder.png"), file: "SensorHolder.stl", specs: printSpecs, steps: [4, 5],
+  },
+  {
+    id: "MergePiece", name: "Pieza lateral", label: "Pieza lateral", quantity: 2,
+    role: "Se insertan en los costados de la carcasa frontal para fijar la estructura.",
+    image: kubiAsset("bom/mergepiece.png"), file: "MergePiece.stl", specs: printSpecs, steps: [9],
+  },
+];
+
+export const steps = assembly.pasos.map(({ paso, inicio_s, fin_s }, index) => ({
   number: paso,
   title: titles[index]!,
-  parts: paso === 2 ? [...piezas, "Conector PH 2.0", "UNIT Pulsar"] : paso === 7 ? [...piezas, "2 × cable QWIIC", "Batería LiPo con enchufe PH 2.0"] : piezas,
+  parts: parts.filter((part) => part.steps.includes(paso)),
   text: instructions[index]!,
   clip: { start: inicio_s, end: fin_s },
   images: Array.from({ length: paso === 2 ? 4 : paso === 6 ? 1 : 2 }, (_, image) =>
@@ -42,24 +135,3 @@ export const steps = assembly.pasos.map(({ paso, piezas, inicio_s, fin_s }, inde
 }));
 
 export const fullClip = { start: steps[0]!.clip.start, end: assembly.duracion_s };
-
-export const electronics: [quantity: string, name: string, image?: string][] = [
-  ["1", "UNIT Pulsar ESP32-H2 o ESP32-C6", "pulsar"],
-  ["1", "Batería LiPo de 3.7 V y 400 mAh", "battery"],
-  ["1", "OLED SSD1306 de 0.96″, 128 × 64", "oled"],
-  ["1", "Expansor I²C con bus QWIIC", "qwiic"],
-  ["1", "Sensor inercial BMI270", "bmi270"],
-  ["2", "Cables QWIIC"],
-  ["1", "Conector PH 2.0 mm de dos pines"],
-  ["2", "Tornillos M1.2 × 4 mm para la OLED", "screw-m12x4"],
-  ["4", "Tornillos M2 × 5 mm para el sensor y la Pulsar", "screw-m2x5"],
-];
-
-export const printedParts = [
-  ["1", "Carcasa frontal", "Front"],
-  ["1", "Tapa trasera", "Back"],
-  ["1", "Soporte de batería", "BatteryHolder"],
-  ["1", "Soporte de pantalla", "DisplayHolder"],
-  ["1", "Soporte de sensor", "SensorHolder"],
-  ["2", "Pieza lateral", "MergePiece"],
-] as const;

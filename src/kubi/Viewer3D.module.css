@@ -45,8 +45,22 @@
 .fullscreen { margin-inline-start: auto; border-radius: 999px; padding-inline: 14px; background: var(--surface); }
 .fullscreen:hover { background: var(--bg); }
 .fullscreen svg { inline-size: 17px; block-size: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.hint { margin-inline-start: auto; font-size: .75rem; color: var(--muted); }
 @media (max-width: 600px) {
-  .fullscreen span, .hint { display: none; }
+  .fullscreen span { display: none; }
   .axisGizmo svg { inline-size: 68px; block-size: 68px; }
+}
+.toolbar { flex-wrap: wrap; gap: 6px; }
+.timeline { flex: 1 0 100%; display: flex; align-items: center; gap: 12px; }
+.timeline input { flex: 1; min-width: 0; accent-color: var(--copper); cursor: pointer; }
+.timeline output { font: 12px var(--font-mono); color: var(--muted); }
+.reset { background: transparent; border: none; font-size: 22px; cursor: pointer; padding: 3px 8px; }
+.stage { container-type: inline-size; }
+@container (max-width: 480px) {
+  .fullscreen span { display: none; }
+  .fullscreen, .playback { padding-inline: 9px; }
+}
+.hint { font-size: .8rem; color: var(--muted); margin-inline-start: 6px; }
+.back { border: none; padding: 4px; background: transparent; color: var(--accent-ink); font-size: .82rem; cursor: pointer; }
+@container (max-width: 480px) {
+  .hint { display: none; }
 }

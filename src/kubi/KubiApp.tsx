@@ -1,20 +1,20 @@
+import { PartsBench, PartDetail, partLink, useInventory } from "./PartsBench";
 import { useEffect, useRef, useState } from "react";
-import { Viewer3D, type ViewerClip } from "./Viewer3D";
+import { Viewer3D } from "./Viewer3D";
 import { ExpandableImage } from "@/ui/ExpandableImage";
-import { componentSteps, Connections, Firmware, setupSteps } from "./KubiDocs";
+import { Connections, Firmware, setupSteps } from "./KubiDocs";
 import { exampleSteps } from "./Examples";
 import { Lesson, type LessonStep } from "./Lesson";
-import { fullClip, kubiAsset, repository, steps } from "./content";
+import { fullClip, parts, kubiAsset, repository, steps } from "./content";
 import s from "./Kubi.module.css";
 
 const navigation = [
-  { id: "componentes", label: "Piezas", summary: "Reúne la electrónica e imprime la carcasa." },
-  { id: "armado", label: "Armado", summary: "Diez pasos guiados con el modelo 3D." },
-  { id: "configuracion", label: "Arduino", summary: "Prepara Arduino IDE para tu Pulsar." },
-  { id: "ejemplos", label: "Pruebas", summary: "Comprueba la pantalla y el sensor." },
+  { id: "componentes", label: "Piezas" },
+  { id: "armado", label: "Armado" },
+  { id: "configuracion", label: "Arduino" },
+  { id: "ejemplos", label: "Pruebas" },
 ] as const;
 
-const tools = ["Impresora 3D con PLA", "Cautín", "Destornillador Phillips de precisión", "Cable USB-C de datos"];
 const pad = (n: number) => String(n).padStart(2, "0");
 // Divide la instrucción en acciones cortas sin cortar medidas como «M1.2» o «3.7 V».
 const actions = (text: string) => text.split(/(?<=\.)\s+(?=[A-ZÁÉÍÓÚÑ])/);
@@ -30,8 +30,6 @@ const wiringViewOrder: WiringView[] = ["general", "qwiic", "battery"];
 
 // Etapas que se recorren paso a paso fuera del armado, con su salida y su llegada.
 const lessons: Record<string, { stage: string; steps: LessonStep[]; back: { href: string; label: string }; next: { href: string; label: string } }> = {
-  componentes: { stage: "Piezas", steps: componentSteps,
-    back: { href: "#kubi/armado", label: "← Inicio" }, next: { href: stepLink(1), label: "Empezar el armado →" } },
   configuracion: { stage: "Arduino", steps: setupSteps,
     back: { href: stepLink(10), label: "← Volver al cierre" }, next: { href: "#kubi/ejemplos", label: "Probar pantalla y sensor →" } },
   ejemplos: { stage: "Pruebas", steps: exampleSteps,
@@ -39,28 +37,36 @@ const lessons: Record<string, { stage: string; steps: LessonStep[]; back: { href
 };
 
 function readLocation() {
-  const [kit, section, number] = window.location.hash.slice(1).split("/");
+  const [kit, section, number, view] = window.location.hash.slice(1).split("/");
   const page = kit === "kubi"
     ? (section === "conexiones" || section === "firmware" ? section : navigation.find(({ id }) => id === section)?.id)
     : undefined;
   const lesson = page ? lessons[page] : undefined;
   const sub = Number(number);
   return {
-    page: page ?? "armado",
-    step: page === "armado" ? steps.find((item) => String(item.number) === number) : undefined,
+    page: page ?? "componentes",
+    overview: page === "componentes" && view === "completo",
+    // El enlace anterior de impresión apuntaba a la tercera lección.
+    part: page === "componentes" && number === "3"
+      ? parts.find((item) => item.file)!
+      : parts.find((item) => item.id === number) ?? parts[0]!,
+    step: page === "armado" ? steps.find((item) => String(item.number) === number) ?? steps[0] : undefined,
     sub: lesson && Number.isInteger(sub) && sub >= 1 && sub <= lesson.steps.length ? sub : 1,
   };
 }
 
 export function KubiApp() {
-  const [{ page, step, sub }, setLocation] = useState(readLocation);
+  const [{ page, step, sub, part, overview }, setLocation] = useState(readLocation);
+  const [lastStep, setLastStep] = useState(step?.number ?? 1);
   const root = useRef<HTMLDivElement>(null);
   const resources = useRef<HTMLDetailsElement>(null);
   const navigated = useRef(false);
   useEffect(() => {
     const sync = () => {
       navigated.current = true;
-      setLocation(readLocation());
+      const location = readLocation();
+      if (location.step) setLastStep(location.step.number);
+      setLocation(location);
       resources.current?.removeAttribute("open");
     };
     window.addEventListener("hashchange", sync);
@@ -70,24 +76,23 @@ export function KubiApp() {
     if (!navigated.current) return;
     window.scrollTo({ top: 0, behavior: "instant" });
     root.current?.querySelector("h1")?.focus({ preventScroll: true });
-  }, [page, step, sub]);
-  const activeStage = page === "firmware" ? "ejemplos" : page === "armado" && !step ? undefined : page;
-  const activeIndex = navigation.findIndex(({ id }) => id === activeStage);
+  }, [page, step, sub, part]);
+  const activeStage = page === "firmware" ? "ejemplos" : page;
+  const workshop = page === "armado" || page === "componentes";
   const lesson = lessons[page];
 
   return (
-    <div ref={root} className={s.app} data-assembly={page === "armado" || undefined}>
+    <div ref={root} className={s.app} data-assembly={workshop || undefined}>
       <header className={s.topbar}>
-        <a className={s.brand} href="#kubi/armado" aria-label="Kubi Desk Pet · Inicio">
+        <a className={s.brand} href="#kubi/componentes" aria-label="Kubi Desk Pet · Inicio">
           <img src={kubiAsset("unit-logo.png")} alt="" width="36" height="36" />
           <span className={s.brandName}>Kubi <b>Desk Pet</b></span>
         </a>
         <nav className={s.overviewNav} aria-label="Recorrido de Kubi">
           {navigation.map(({ id, label }, index) => (
-            <a key={id} href={id === "armado" ? stepLink(step?.number ?? 1) : `#kubi/${id}`}
-              aria-current={activeStage === id ? "location" : undefined}
-              data-done={index < activeIndex || undefined}>
-              <span className={s.stageNumber}>{index < activeIndex ? "✓" : index + 1}</span>
+            <a key={id} href={id === "armado" ? stepLink(lastStep) : `#kubi/${id}`}
+              aria-current={activeStage === id ? "location" : undefined}>
+              <span className={s.stageNumber}>{index + 1}</span>
               <span>{label}</span>
             </a>
           ))}
@@ -101,7 +106,7 @@ export function KubiApp() {
           </nav>
         </details>
       </header>
-      {page === "armado" ? <Assembly step={step} />
+      {workshop ? <Assembly step={step} part={part} overview={overview} />
         : lesson ? <Lesson key={page} base={`#kubi/${page}`} current={sub} {...lesson} />
         : (
         <main className={s.docs}>
@@ -115,25 +120,34 @@ export function KubiApp() {
   );
 }
 
-function Assembly({ step }: { step: (typeof steps)[number] | undefined }) {
-  const [requested, setRequested] = useState<{ step: number | undefined; clip: ViewerClip }>();
+const solderClip = { start: 0, end: 5.18 };
+
+function Assembly({ step, part, overview }: { overview: boolean; step: (typeof steps)[number] | undefined; part: (typeof parts)[number] }) {
+  const inventory = useInventory();
+  const isolated = !step && !overview;
+  const solder = step?.number === 2;
+  const file = isolated ? `piezas/${part.id}.glb` : solder ? "piezas/soldadura.glb" : "kubi-ensamble-cableado.glb";
+  const index = parts.indexOf(part);
+  const previous = parts[index - 1];
+  const next = parts[index + 1];
   const [wiringView, setWiringView] = useState<WiringView>("general");
   const lessonBody = useRef<HTMLDivElement>(null);
   const bench = useRef<HTMLElement>(null);
   useEffect(() => {
     lessonBody.current?.scrollTo(0, 0);
-    setRequested(undefined);
     setWiringView("general");
-  }, [step]);
-  const clip = requested && requested.step === step?.number ? requested.clip : step?.clip ?? fullClip;
-  const orbit = step && step.number >= 7 && step.number <= 9
-    ? wiringViews[step.number === 7 ? wiringView : "general"].orbit
-    : undefined;
+  }, [step, part]);
+  let orbit: string | undefined;
+  if (isolated && ["pulsar", "qwiic", "bmi270"].includes(part.id)) orbit = "155deg 72deg auto";
+  if (solder) orbit = "159deg 65deg auto";
+  if (step && step.number >= 7 && step.number <= 9) {
+    orbit = wiringViews[step.number === 7 ? wiringView : "general"].orbit;
+  }
   const target = step?.number === 7 && wiringView === "qwiic" ? wiringViews.qwiic.target : undefined;
-  const play = () => setRequested({ step: step?.number, clip: { ...(step?.clip ?? fullClip), play: true } });
 
   return (
-    <main className={s.layout} aria-labelledby="assembly-title" data-step={step ? true : undefined}>
+    <main className={s.layout} aria-labelledby="assembly-title">
+      <PartsBench inventory={inventory} active={step?.parts ?? [part]} />
       <header className={s.lessonHead}>
         {step ? (
           <>
@@ -161,16 +175,25 @@ function Assembly({ step }: { step: (typeof steps)[number] | undefined }) {
           </>
         ) : (
           <>
-            <p className={s.eyebrow}>Guía para principiantes</p>
-            <h1 className={s.lessonTitle} id="assembly-title" tabIndex={-1}>Primeros pasos con Kubi Basic</h1>
+            <label className={s.stepPicker}>
+              <span>{part.file ? "Impresión 3D" : "Electrónica"} · Pieza {index + 1} de {parts.length}</span>
+              <select aria-label="Seleccionar pieza" value={part.id}
+                onChange={(event) => { window.location.hash = partLink(parts[event.target.selectedIndex]!); }}>
+                {parts.map((item) => <option key={item.id} value={item.id}>{inventory.has(item) ? "✓ " : ""}{item.label}</option>)}
+              </select>
+            </label>
+            <h1 className={s.lessonTitle} id="assembly-title" tabIndex={-1}>{part.name}</h1>
           </>
         )}
       </header>
       <section ref={bench} className={s.bench} aria-label="Modelo de ensamble">
-        <Viewer3D clip={clip} orbit={orbit} target={target}
-          playbackLabel={step ? "Reproducir paso" : "Ver armado completo"} onPlay={play} />
+        <Viewer3D key={file} file={file} isolated={isolated}
+          alt={isolated ? part.name : solder ? "OLED con expansor y Pulsar con conector PH 2.0" : "Kubi Basic en 3D"}
+          onSwitch={step ? undefined : () => { window.location.hash = partLink(part) + (overview ? "" : "/completo"); }}
+          clip={solder ? solderClip : step?.clip ?? fullClip} orbit={orbit} target={target}
+          playbackLabel={step ? "Reproducir paso" : "Ver armado completo"} />
       </section>
-      <section className={s.lessonBody} ref={lessonBody} aria-label={step ? "Instrucciones del paso" : "Cómo empezar"}>
+      <section className={s.lessonBody} ref={lessonBody} aria-label={step ? "Instrucciones del paso" : "Ficha de la pieza"}>
         {step ? (
           <>
             <h2 className={s.sectionLabel}>Qué hacer</h2>
@@ -179,7 +202,9 @@ function Assembly({ step }: { step: (typeof steps)[number] | undefined }) {
             </ol>
             <div className={s.stepParts}>
               <h2 className={s.sectionLabel}>Piezas de este paso</h2>
-              <ul>{step.parts.map((part) => <li key={part}>{part}</li>)}</ul>
+              <ul>{step.parts.map((part) => <li key={part.id}><a href={partLink(part)}>
+                {part.perStep ?? part.quantity} × {part.label}
+              </a></li>)}</ul>
             </div>
             {step.number === 7 && (
               <aside className={s.wiringNote}>
@@ -205,42 +230,26 @@ function Assembly({ step }: { step: (typeof steps)[number] | undefined }) {
             </div>
           </>
         ) : (
-          <>
-            <p className={s.lessonIntro}>Kubi es una mascota de escritorio con pantalla y sensor de movimiento. Esta guía te lleva de las piezas sueltas a verlo reaccionar, en cuatro etapas.</p>
-            <ol className={s.route}>
-              {navigation.map(({ id, label, summary }, index) => (
-                <li key={id}>
-                  <a href={id === "armado" ? stepLink(1) : `#kubi/${id}`}>
-                    <span className={s.routeNumber}>{pad(index + 1)}</span>
-                    <span><strong>{label}</strong><small>{summary}</small></span>
-                  </a>
-                </li>
-              ))}
-            </ol>
-            <div className={s.stepParts}>
-              <h2 className={s.sectionLabel}>Herramientas que necesitas</h2>
-              <ul>{tools.map((tool) => <li key={tool}>{tool}</li>)}</ul>
-            </div>
-            <div className={s.startActions}>
-              <a className={s.btnPrimary} href="#kubi/componentes">Empezar con las piezas →</a>
-              <a href={stepLink(1)}>Ya tengo las piezas · Ir al armado</a>
-            </div>
-            <details className={s.stepList}>
-              <summary>Ir a un paso del ensamble</summary>
-              <ol>{steps.map(({ number, title }) => <li key={number}><a href={stepLink(number)}>{title}</a></li>)}</ol>
-            </details>
-          </>
+          <PartDetail part={part} inventory={inventory} />
         )}
       </section>
-      {step && (
+      {step ? (
           <nav className={s.lessonFoot} aria-label="Navegación del ensamble">
-            <a className={s.btnGhost} href={step.number === 1 ? "#kubi/componentes" : stepLink(step.number - 1)}>
+            <a className={s.btnGhost} href={step.number === 1 ? partLink(parts[parts.length - 1]!) : stepLink(step.number - 1)}>
               {step.number === 1 ? "← Piezas" : "← Atrás"}
             </a>
             <a className={s.btnPrimary} href={step.number === steps.length ? "#kubi/configuracion" : stepLink(step.number + 1)}>
               {step.number === steps.length ? "Configurar Arduino →" : step.number === 7 ? "Colocar la carcasa →" : "Siguiente →"}
             </a>
           </nav>
+      ) : (
+        <nav className={s.lessonFoot} aria-label="Navegación de piezas">
+          {previous ? <a className={s.btnGhost} href={partLink(previous)}>← Atrás</a>
+            : <a className={s.btnGhost} href={stepLink(1)}>Ir al armado</a>}
+          <a className={s.btnPrimary} href={next ? partLink(next) : stepLink(1)}>
+            {!next ? "Empezar armado" : next.file && !part.file ? "Impresión 3D" : "Siguiente pieza"} →
+          </a>
+        </nav>
       )}
     </main>
   );

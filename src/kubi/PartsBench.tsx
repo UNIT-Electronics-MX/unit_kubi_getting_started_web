@@ -1,100 +1,104 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { kubiAsset, parts, type Part } from "./content";
+import { ExpandableImage } from "@/ui/ExpandableImage";
 import s from "./PartsBench.module.css";
+import layout from "./Kubi.module.css";
 
-export type BenchPart = {
-  name: string;
-  quantity: string;
-  role: string;
-  image?: string;
-  specs?: [label: string, value: string][];
-  steps?: number[];
-  download?: { href: string; file: string };
-};
+export const partLink = (part: Part) => `#kubi/componentes/${part.id}`;
 
-const pad = (n: number) => String(n).padStart(2, "0");
-
-function useChecklist(key: string) {
+function useChecklist(group: string) {
+  const key = `kubi-piezas-${group}`;
   const [owned, setOwned] = useState<string[]>(() => {
-    try { return JSON.parse(localStorage.getItem(key) ?? "[]"); } catch { return []; }
+    try {
+      const saved = JSON.parse(localStorage.getItem(key) ?? "[]");
+      return Array.isArray(saved) ? saved : [];
+    } catch { return []; }
   });
   useEffect(() => {
     try { localStorage.setItem(key, JSON.stringify(owned)); } catch { /* almacenamiento no disponible */ }
   }, [key, owned]);
-  const toggle = (name: string) => setOwned((list) => list.includes(name) ? list.filter((n) => n !== name) : [...list, name]);
-  return [owned, toggle] as const;
+  return {
+    has: (name: string) => owned.includes(name),
+    toggle: (name: string) => setOwned((list) => list.includes(name) ? list.filter((n) => n !== name) : [...list, name]),
+  };
 }
 
-/** Banco de trabajo: la pieza seleccionada con su ficha y la lista para inspeccionar y marcar las demás. */
-export function PartsBench({ id, label, parts }: { id: string; label: string; parts: BenchPart[] }) {
-  const [selected, setSelected] = useState(0);
-  const [owned, toggle] = useChecklist(`kubi-piezas-${id}`);
-  const part = parts[selected]!;
-  const has = owned.includes(part.name);
-  const ready = parts.filter(({ name }) => owned.includes(name)).length;
-  const move = (step: number) => setSelected((selected + step + parts.length) % parts.length);
+export function useInventory() {
+  const electronics = useChecklist("electronica");
+  const prints = useChecklist("impresion");
+  const group = (part: Part) => part.file ? prints : electronics;
+  return {
+    has: (part: Part) => group(part).has(part.name),
+    toggle: (part: Part) => group(part).toggle(part.name),
+  };
+}
 
+type Inventory = ReturnType<typeof useInventory>;
+
+export function PartsBench({ inventory, active }: { inventory: Inventory; active: Part[] }) {
+  const ready = parts.filter(inventory.has).length;
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    list.current?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
+  }, [active[0]]);
   return (
-    <section className={s.bench} aria-label={label}>
-      <div className={s.stage}>
-        <div className={s.photo}>
-          <span className={s.counter}>{pad(selected + 1)} / {pad(parts.length)}</span>
-          {part.image
-            ? <img key={part.image} src={part.image} alt={part.name} />
-            : <span className={s.placeholder}>Sin imagen</span>}
-          <div className={s.arrows}>
-            <button type="button" aria-label="Pieza anterior" onClick={() => move(-1)}><span data-directional>←</span></button>
-            <button type="button" aria-label="Pieza siguiente" onClick={() => move(1)}><span data-directional>→</span></button>
-          </div>
-        </div>
-
-        <div className={s.detail} aria-live="polite">
-          <span className={s.label}>Banco de trabajo</span>
-          <h3>{part.name}</h3>
-          <p className={s.role}>{part.role}</p>
-
-          <dl className={s.specs}>
-            <div><dt>Cantidad</dt><dd>× {part.quantity}</dd></div>
-            {part.specs?.map(([term, value]) => <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}
-          </dl>
-
-          {part.steps && (
-            <div className={s.usedIn}>
-              <span>Se usa en</span>
-              {part.steps.map((n) => <a key={n} href={`#kubi/armado/${n}`}>Paso {n}</a>)}
+    <aside className={s.list} aria-label="Inventario">
+      <div className={s.listHead}>
+        <strong>Inventario · {ready}/{parts.length}</strong>
+        <span className={s.meter}><span style={{ width: `${ready / parts.length * 100}%` }} /></span>
+      </div>
+      <div ref={list} className={s.items}>
+        {parts.map((part, index) => (
+          <div key={part.id}>
+            {index === 0 && <h2>Electrónica y tornillos</h2>}
+            {part.file && !parts[index - 1]?.file && <h2>Impresión 3D</h2>}
+            <div className={s.row} data-active={active.includes(part) || undefined}>
+              <input type="checkbox" checked={inventory.has(part)} aria-label={`Tengo · ${part.label}`}
+                onChange={() => inventory.toggle(part)} />
+              <a href={partLink(part)} aria-current={active.includes(part) ? "true" : undefined}>
+                {part.label}<span>×{part.quantity}</span>
+              </a>
             </div>
-          )}
-
-          <div className={s.detailActions}>
-            <button type="button" className={s.check} aria-pressed={has} onClick={() => toggle(part.name)}>
-              <span className={s.box} aria-hidden="true">{has ? "✓" : ""}</span>
-              {has ? "Ya la tengo" : "Marcar como lista"}
-            </button>
-            {part.download && (
-              <a className={s.download} href={part.download.href} download>↓ {part.download.file}</a>
-            )}
           </div>
-        </div>
+        ))}
       </div>
+    </aside>
+  );
+}
 
-      <div className={s.list}>
-        <div className={s.listHead}>
-          <span>{ready} de {parts.length} listas</span>
-          <span className={s.meter} aria-hidden="true"><span style={{ inlineSize: `${(ready / parts.length) * 100}%` }} /></span>
-        </div>
-        <ul>
-          {parts.map((item, index) => (
-            <li key={item.name} data-owned={owned.includes(item.name) || undefined}>
-              <button type="button" aria-pressed={index === selected} onClick={() => setSelected(index)}>
-                <span className={s.thumb}>{item.image && <img loading="lazy" src={item.image} alt="" />}</span>
-                <span className={s.name}>{item.name}</span>
-                <span className={s.count}>
-                  {owned.includes(item.name) ? <span className={s.done} aria-label="lista">✓</span> : `×${item.quantity}`}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
+export function PartDetail({ part, inventory }: { part: Part; inventory: Inventory }) {
+  const has = inventory.has(part);
+  return (
+    <div className={s.detail}>
+      {part.image && <div className={s.photo}><img src={part.image} alt={part.label} /></div>}
+      <p className={s.role}>{part.role}</p>
+      <dl className={s.specs}>
+        <div><dt>Cantidad</dt><dd>× {part.quantity}</dd></div>
+        {part.specs.map(([term, value]) => <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}
+      </dl>
+      <div className={s.detailActions}>
+        <button type="button" className={s.check} aria-pressed={has} onClick={() => inventory.toggle(part)}>
+          <span className={s.box} aria-hidden="true">{has ? "✓" : ""}</span>
+          {has ? "Lista" : "Marcar como lista"}
+        </button>
+        {part.file && <a className={s.download} href={kubiAsset(`impresion/${part.file}`)} download>↓ {part.file}</a>}
       </div>
-    </section>
+      <div className={s.usedIn}>
+        <span>Se usa en</span>
+        {part.steps.map((n) => <a key={n} href={`#kubi/armado/${n}`}>Paso {n}</a>)}
+      </div>
+      {part.file && <>
+        <p className={s.role}>Usa soportes donde sea necesario. Limpia los bordes y comprueba el ajuste antes de unir las piezas.</p>
+        <div className={layout.gallery} data-wide>
+          <ExpandableImage src={kubiAsset("Orientation.png")} title="Orientación de impresión" />
+          <ExpandableImage src={kubiAsset("kubi-exploded.png")} title="Vista explotada de Kubi Basic" />
+          <ExpandableImage src={kubiAsset("kubi-dimensions.png")} title="Diagrama dimensional de Kubi" />
+        </div>
+      </>}
+      <details>
+        <summary>Herramientas necesarias</summary>
+        <p>Impresora 3D con PLA, cautín, destornillador Phillips de precisión y cable USB-C de datos.</p>
+      </details>
+    </div>
   );
 }

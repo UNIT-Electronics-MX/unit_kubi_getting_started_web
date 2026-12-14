@@ -2,8 +2,8 @@
   --page-gutter: clamp(12px, 2vw, 28px);
   --workspace-gutter: clamp(8px, 0.9vw, 16px);
   --workspace-gap: clamp(8px, 0.9vw, 16px);
-  --panel-padding: clamp(18px, 2vw, 30px);
-  --panel-radius: 20px;
+  --panel-padding: clamp(14px, 1.4vw, 22px);
+  --panel-radius: 10px;
   min-block-size: 100dvh;
 }
 
@@ -37,14 +37,12 @@
 }
 .overviewNav a:hover { background: var(--tile); color: var(--ink); }
 .overviewNav a[aria-current] { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-ink); }
-.overviewNav a[data-done] { color: var(--ink-soft); }
 .stageNumber {
   display: grid; place-items: center; inline-size: 24px; block-size: 24px; flex: none;
   border-radius: 50%; background: var(--surface); border: 1px solid var(--card-border);
   color: var(--muted); font: 600 .72rem/1 var(--font-mono);
 }
 .overviewNav a[aria-current] .stageNumber { background: var(--accent); border-color: var(--accent); color: #fff; }
-.overviewNav a[data-done] .stageNumber { background: var(--green); border-color: var(--green); color: #fff; font-family: var(--font-body); }
 
 .resources { position: relative; justify-self: end; z-index: 3; }
 .resources summary {
@@ -203,39 +201,6 @@
   border-block: 1px solid var(--card-border);
   border-radius: 0 0 var(--panel-radius) var(--panel-radius);
 }
-.layout:not([data-step]) .lessonBody {
-  border-block-end: 1px solid var(--card-border);
-  border-radius: 0 0 var(--panel-radius) var(--panel-radius);
-}
-.layout:not([data-step]) .lessonBody { border-block-start: 0; }
-.layout:not([data-step]) .lessonIntro { margin-block-end: 20px; }
-
-/* Inicio: recorrido de cuatro etapas */
-.route { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.route a {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px;
-  padding: 12px 14px; border: 1px solid var(--card-border); border-radius: 14px;
-  background: var(--surface); color: var(--ink); text-decoration: none;
-  transition: border-color .15s, box-shadow .15s, transform .15s;
-}
-.route a::after { content: "→"; color: var(--faint); transition: color .15s, transform .15s; }
-.route a:hover { border-color: var(--accent-line); box-shadow: var(--shadow-card); }
-.route a:hover::after { color: var(--accent); transform: translateX(3px); }
-.route strong { display: block; font-size: .98rem; }
-.route small { display: block; color: var(--muted); font-size: .85rem; line-height: 1.4; }
-.routeNumber {
-  display: grid; place-items: center; inline-size: 38px; block-size: 38px; border-radius: 11px;
-  background: var(--tile); border: 1px solid var(--card-border);
-  color: var(--accent-ink); font: 600 .85rem/1 var(--font-mono);
-}
-.route li:first-child .routeNumber { background: var(--accent); border-color: var(--accent); color: #fff; }
-
-.startActions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-block: 24px 4px; }
-.startActions a:not([class]) { font-weight: 600; font-size: .9rem; }
-.stepList { margin-block-start: 20px; border-block-start: 1px solid var(--line); padding-block-start: 14px; }
-.stepList summary { cursor: pointer; font-weight: 650; font-size: .92rem; }
-.stepList ol { display: grid; gap: 7px; padding-inline-start: 1.6rem; margin-block-end: 0; }
-
 /* ---------- Botones ---------- */
 .btnPrimary, .btnGhost, .download {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-block-size: 44px;
@@ -280,36 +245,6 @@
 .article li + li { margin-block-start: .3rem; }
 .documentSplit { display: grid; gap: 20px; align-items: start; margin-block: 16px; }
 .documentSplit ol { margin-block: 0; }
-
-/* Piezas: introducción con la mesa de trabajo 3D al lado */
-.introSplit { display: grid; gap: 24px; align-items: start; }
-.introSplit h1 { margin-block-start: 0; }
-.introFacts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 22px 0 0; padding: 0; list-style: none; max-inline-size: 560px; }
-.article .introFacts li + li { margin: 0; }
-.introFacts li {
-  padding: 8px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--tile);
-  color: var(--muted); font-size: .84rem; line-height: 1.35;
-}
-.introFacts strong { display: block; color: var(--accent-ink); font: 600 1.35rem/1.1 var(--font-mono); }
-.howTo { margin-block-start: 22px; max-inline-size: 560px; }
-.howTo > span { color: var(--muted); font: 600 .7rem/1.3 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
-.howTo ol { display: grid; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; counter-reset: how; }
-.article .howTo li + li { margin: 0; }
-.howTo ol li { position: relative; padding-inline-start: 32px; color: var(--ink-soft); font-size: .94rem; counter-increment: how; }
-.howTo ol li::before {
-  content: counter(how); position: absolute; inset-inline-start: 0; inset-block-start: 1px;
-  display: grid; place-items: center; inline-size: 22px; block-size: 22px; border-radius: 50%;
-  background: var(--accent-soft); border: 1px solid var(--accent-line); color: var(--accent-ink);
-  font: 600 .72rem/1 var(--font-mono);
-}
-.kitPreview {
-  block-size: clamp(300px, 34vw, 440px); min-inline-size: 0;
-  border: 1px solid var(--card-border); border-radius: 18px; overflow: hidden;
-  background: #edf0f2; box-shadow: var(--shadow-card);
-}
-@media (min-width: 1000px) {
-  .introSplit { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 40px; }
-}
 
 .numbered { display: grid; gap: 12px; margin-block: 16px 20px; padding: 0; list-style: none; counter-reset: num; }
 .article .numbered li + li { margin: 0; }
@@ -376,15 +311,6 @@
   .lessonCardFoot .btnPrimary { flex: 1; text-align: center; }
 }
 
-.toolList { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
-.article .toolList li + li { margin: 0; }
-.toolList li {
-  display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px;
-  border: 1px solid var(--card-border); border-radius: 999px; background: var(--tile);
-  font-size: .84rem; font-weight: 550;
-}
-.toolList li::before { content: ""; inline-size: 6px; block-size: 6px; border-radius: 50%; background: var(--accent); }
-
 .exampleSplit { display: grid; gap: 18px; align-items: start; }
 .exampleMeta { display: grid; gap: 10px; justify-items: start; }
 .exampleMeta .tip { margin: 6px 0 0; }
@@ -414,8 +340,8 @@
 }
 @media (min-width: 1000px) {
   .layout {
-    grid-template-columns: minmax(0, 1fr) clamp(380px, 34vw, 520px);
-    grid-template-areas: "viewer head" "viewer body" "viewer foot";
+    grid-template-columns: clamp(220px, 18vw, 290px) minmax(0, 1fr) clamp(340px, 29vw, 460px);
+    grid-template-areas: "inventory viewer head" "inventory viewer body" "inventory viewer foot";
     grid-template-rows: auto 1fr auto;
     column-gap: var(--workspace-gap);
   }
@@ -423,9 +349,8 @@
   .lessonHead, .lessonBody, .lessonFoot { box-shadow: var(--shadow-card); clip-path: inset(-30px -30px 0 -30px); }
   .lessonBody { clip-path: inset(0 -30px); }
   .lessonFoot { clip-path: inset(0 -30px -30px -30px); }
-  .layout:not([data-step]) .lessonBody { clip-path: inset(0 -30px -30px -30px); }
 }
-@media (min-width: 1000px) and (min-height: 650px) {
+@media (min-width: 1000px) and (min-height: 550px) {
   .app[data-assembly] { block-size: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); }
   .layout { grid-template-rows: auto minmax(0, 1fr) auto; }
   .bench { min-block-size: 0; }
@@ -433,12 +358,12 @@
 }
 @media (max-width: 999px) {
   .bench {
+    scroll-margin-top: 106px;
     block-size: clamp(285px, max(43svh, 58vw), 520px);
     margin-block-end: var(--workspace-gap);
   }
   .lessonHead { margin-block-end: var(--workspace-gap); border: 0; padding: 6px 2px; background: transparent; }
   .lessonBody { padding-block-start: 2px; border-block-start: 1px solid var(--card-border); border-radius: var(--panel-radius) var(--panel-radius) 0 0; }
-  .layout:not([data-step]) .lessonBody { border-radius: var(--panel-radius); border-block-start: 1px solid var(--card-border); padding-block-start: var(--panel-padding); }
   .lessonFoot {
     position: sticky; z-index: 1; inset-block-end: 0;
     padding-block-end: max(10px, env(safe-area-inset-bottom));
@@ -457,4 +382,5 @@
   .overviewNav a { font-size: .75rem; }
   .stageNumber { inline-size: 16px; block-size: 16px; }
   .lessonFoot { padding-inline: 10px; }
+  .lessonFoot a { padding-inline: 9px; font-size: .82rem; }
 }
