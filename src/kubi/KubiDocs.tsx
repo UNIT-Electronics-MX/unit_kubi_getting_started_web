@@ -72,7 +72,7 @@ export const setupSteps: LessonStep[] = [
     body: (
       <div className={s.documentSplit}>
         <ol className={s.numbered}>
-          <li>Selecciona <strong>ESP32H2 Dev Module</strong> si tu Pulsar es H2 o <strong>ESP32C6 Dev Module</strong> si es C6. Elige el puerto que apareció al conectarla.</li>
+          <li>Para la Pulsar del kit, selecciona <strong>ESP32H2 Dev Module</strong>. Solo si usas una Pulsar ESP32-C6, selecciona <strong>ESP32C6 Dev Module</strong>. Elige el puerto que apareció al conectarla.</li>
           <li>En Herramientas activa <strong>USB CDC On Boot</strong> para leer la salida en el Monitor Serie por USB.</li>
         </ol>
         <figure className={s.illustration}>

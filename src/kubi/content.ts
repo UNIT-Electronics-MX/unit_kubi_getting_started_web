@@ -44,13 +44,11 @@ export type Part = {
   file?: string;
 };
 
-const printSpecs: Part["specs"] = [["Material", "PLA"], ["Relleno", "10 %"]];
-
 export const parts: Part[] = [
   {
-    id: "pulsar", name: "UNIT Pulsar ESP32-H2 o ESP32-C6", label: "Pulsar", quantity: 1,
+    id: "pulsar", name: "UNIT Pulsar ESP32-H2", label: "Pulsar ESP32-H2", quantity: 1,
     role: "El cerebro de Kubi: ejecuta el programa, lee el sensor, dibuja en la pantalla y carga la batería por USB-C.",
-    image: kubiAsset("bom/pulsar.png"), specs: [["Chip", "ESP32-H2 o C6"], ["Puerto", "USB-C"]], steps: [2, 7],
+    image: kubiAsset("bom/pulsar.png"), specs: [["Chip", "ESP32-H2"], ["Puerto", "USB-C"]], steps: [2, 7],
   },
   {
     id: "battery", name: "Batería LiPo de 3.7 V y 400 mAh", label: "Batería LiPo", quantity: 1,
@@ -95,32 +93,32 @@ export const parts: Part[] = [
   {
     id: "Front", name: "Carcasa frontal", label: "Carcasa frontal", quantity: 1,
     role: "La carcasa principal, con la abertura por donde se ve la pantalla.",
-    image: kubiAsset("bom/front.png"), file: "Front.stl", specs: printSpecs, steps: [8, 9],
+    image: kubiAsset("bom/front.png"), file: "Front.stl", specs: [["En el kit", "Sí"]], steps: [8, 9],
   },
   {
     id: "Back", name: "Tapa trasera", label: "Tapa trasera", quantity: 1,
     role: "Tapa trasera que cierra a Kubi al final del armado.",
-    image: kubiAsset("bom/back.png"), file: "Back.stl", specs: printSpecs, steps: [10],
+    image: kubiAsset("bom/back.png"), file: "Back.stl", specs: [["En el kit", "Sí"]], steps: [10],
   },
   {
     id: "BatteryHolder", name: "Soporte de batería", label: "Soporte de batería", quantity: 1,
     role: "La base interna: aloja la batería y sobre ella se montan la Pulsar y los demás soportes.",
-    image: kubiAsset("bom/batteryholder.png"), file: "BatteryHolder.stl", specs: printSpecs, steps: [1, 5, 6, 7],
+    image: kubiAsset("bom/batteryholder.png"), file: "BatteryHolder.stl", specs: [["En el kit", "Sí"]], steps: [1, 5, 6, 7],
   },
   {
     id: "DisplayHolder", name: "Soporte de pantalla", label: "Soporte de pantalla", quantity: 1,
     role: "Sostiene la pantalla OLED en su lugar detrás de la carcasa frontal.",
-    image: kubiAsset("bom/displayholder.png"), file: "DisplayHolder.stl", specs: printSpecs, steps: [1, 3],
+    image: kubiAsset("bom/displayholder.png"), file: "DisplayHolder.stl", specs: [["En el kit", "Sí"]], steps: [1, 3],
   },
   {
     id: "SensorHolder", name: "Soporte de sensor", label: "Soporte de sensor", quantity: 1,
     role: "Sostiene el BMI270 y se une al soporte de batería.",
-    image: kubiAsset("bom/sensorholder.png"), file: "SensorHolder.stl", specs: printSpecs, steps: [4, 5],
+    image: kubiAsset("bom/sensorholder.png"), file: "SensorHolder.stl", specs: [["En el kit", "Sí"]], steps: [4, 5],
   },
   {
     id: "MergePiece", name: "Pieza lateral", label: "Pieza lateral", quantity: 2,
     role: "Se insertan en los costados de la carcasa frontal para fijar la estructura.",
-    image: kubiAsset("bom/mergepiece.png"), file: "MergePiece.stl", specs: printSpecs, steps: [9],
+    image: kubiAsset("bom/mergepiece.png"), file: "MergePiece.stl", specs: [["En el kit", "Sí"]], steps: [9],
   },
 ];
 

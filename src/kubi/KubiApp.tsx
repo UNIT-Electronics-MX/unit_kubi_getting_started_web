@@ -1,4 +1,4 @@
-import { PartsBench, PartDetail, partLink, useInventory } from "./PartsBench";
+import { KitOverview, PartsBench, PartDetail, partLink, useInventory } from "./PartsBench";
 import { useEffect, useRef, useState } from "react";
 import { Viewer3D } from "./Viewer3D";
 import { ExpandableImage } from "@/ui/ExpandableImage";
@@ -49,7 +49,7 @@ function readLocation() {
     // El enlace anterior de impresión apuntaba a la tercera lección.
     part: page === "componentes" && number === "3"
       ? parts.find((item) => item.file)!
-      : parts.find((item) => item.id === number) ?? parts[0]!,
+      : page === "componentes" ? parts.find((item) => item.id === number) : undefined,
     step: page === "armado" ? steps.find((item) => String(item.number) === number) ?? steps[0] : undefined,
     sub: lesson && Number.isInteger(sub) && sub >= 1 && sub <= lesson.steps.length ? sub : 1,
   };
@@ -122,12 +122,13 @@ export function KubiApp() {
 
 const solderClip = { start: 0, end: 5.18 };
 
-function Assembly({ step, part, overview }: { overview: boolean; step: (typeof steps)[number] | undefined; part: (typeof parts)[number] }) {
+function Assembly({ step, part, overview }: { overview: boolean; step: (typeof steps)[number] | undefined; part: (typeof parts)[number] | undefined }) {
   const inventory = useInventory();
-  const isolated = !step && !overview;
+  const home = !step && !part;
+  const isolated = !!part && !overview;
   const solder = step?.number === 2;
   const file = isolated ? `piezas/${part.id}.glb` : solder ? "piezas/soldadura.glb" : "kubi-ensamble-cableado.glb";
-  const index = parts.indexOf(part);
+  const index = part ? parts.indexOf(part) : -1;
   const previous = parts[index - 1];
   const next = parts[index + 1];
   const [wiringView, setWiringView] = useState<WiringView>("general");
@@ -148,7 +149,7 @@ function Assembly({ step, part, overview }: { overview: boolean; step: (typeof s
 
   return (
     <main className={s.layout} aria-labelledby="assembly-title">
-      <PartsBench inventory={inventory} active={step?.parts ?? [part]} />
+      <PartsBench inventory={inventory} active={step?.parts ?? (part ? [part] : [])} />
       <header className={s.lessonHead}>
         {step ? (
           <>
@@ -174,10 +175,10 @@ function Assembly({ step, part, overview }: { overview: boolean; step: (typeof s
               ))}
             </ol>
           </>
-        ) : (
+        ) : part ? (
           <>
             <label className={s.stepPicker}>
-              <span>{part.file ? "Impresión 3D" : "Electrónica"} · Pieza {index + 1} de {parts.length}</span>
+              <span>{part.file ? "Carcasa y soportes" : "Electrónica"} · Pieza {index + 1} de {parts.length}</span>
               <select aria-label="Seleccionar pieza" value={part.id}
                 onChange={(event) => { window.location.hash = partLink(parts[event.target.selectedIndex]!); }}>
                 {parts.map((item) => <option key={item.id} value={item.id}>{inventory.has(item) ? "✓ " : ""}{item.label}</option>)}
@@ -185,16 +186,21 @@ function Assembly({ step, part, overview }: { overview: boolean; step: (typeof s
             </label>
             <h1 className={s.lessonTitle} id="assembly-title" tabIndex={-1}>{part.name}</h1>
           </>
+        ) : (
+          <>
+            <p className={s.eyebrow}>Kit · ESP32-H2</p>
+            <h1 className={s.lessonTitle} id="assembly-title" tabIndex={-1}>Kubi Desk Pet</h1>
+          </>
         )}
       </header>
       <section ref={bench} className={s.bench} aria-label="Modelo de ensamble">
-        <Viewer3D key={file} file={file} isolated={isolated}
+        <Viewer3D key={home ? "inicio" : file} file={file} isolated={isolated}
           alt={isolated ? part.name : solder ? "OLED con expansor y Pulsar con conector PH 2.0" : "Kubi Basic en 3D"}
-          onSwitch={step ? undefined : () => { window.location.hash = partLink(part) + (overview ? "" : "/completo"); }}
+          onSwitch={part ? () => { window.location.hash = partLink(part) + (overview ? "" : "/completo"); } : undefined}
           clip={solder ? solderClip : step?.clip ?? fullClip} orbit={orbit} target={target}
           playbackLabel={step ? "Reproducir paso" : "Ver armado completo"} />
       </section>
-      <section className={s.lessonBody} ref={lessonBody} aria-label={step ? "Instrucciones del paso" : "Ficha de la pieza"}>
+      <section className={s.lessonBody} ref={lessonBody} aria-label={step ? "Instrucciones del paso" : part ? "Ficha de la pieza" : "Contenido del kit"}>
         {step ? (
           <>
             <h2 className={s.sectionLabel}>Qué hacer</h2>
@@ -230,26 +236,31 @@ function Assembly({ step, part, overview }: { overview: boolean; step: (typeof s
               ))}
             </div>
           </>
-        ) : (
-          <PartDetail part={part} inventory={inventory} />
-        )}
+        ) : part ? (
+          <PartDetail key={part.id} part={part} inventory={inventory} />
+        ) : <KitOverview />}
       </section>
       {step ? (
           <nav className={s.lessonFoot} aria-label="Navegación del ensamble">
-            <a className={s.btnGhost} href={step.number === 1 ? partLink(parts[parts.length - 1]!) : stepLink(step.number - 1)}>
+            <a className={s.btnGhost} href={step.number === 1 ? "#kubi/componentes" : stepLink(step.number - 1)}>
               {step.number === 1 ? "← Piezas" : "← Atrás"}
             </a>
             <a className={s.btnPrimary} href={step.number === steps.length ? "#kubi/configuracion" : stepLink(step.number + 1)}>
               {step.number === steps.length ? "Configurar Arduino →" : step.number === 7 ? "Colocar la carcasa →" : "Siguiente →"}
             </a>
           </nav>
-      ) : (
+      ) : part ? (
         <nav className={s.lessonFoot} aria-label="Navegación de piezas">
           {previous ? <a className={s.btnGhost} href={partLink(previous)}>← Atrás</a>
-            : <a className={s.btnGhost} href={stepLink(1)}>Ir al armado</a>}
+            : <a className={s.btnGhost} href="#kubi/componentes">← Inicio</a>}
           <a className={s.btnPrimary} href={next ? partLink(next) : stepLink(1)}>
-            {!next ? "Empezar armado" : next.file && !part.file ? "Impresión 3D" : "Siguiente pieza"} →
+            {!next ? "Empezar armado" : next.file && !part.file ? "Carcasa y soportes" : "Siguiente pieza"} →
           </a>
+        </nav>
+      ) : (
+        <nav className={s.lessonFoot} aria-label="Empezar con Kubi">
+          <a className={s.btnGhost} href={partLink(parts[0]!)}>Ver piezas</a>
+          <a className={s.btnPrimary} href={stepLink(1)}>Empezar armado →</a>
         </nav>
       )}
     </main>

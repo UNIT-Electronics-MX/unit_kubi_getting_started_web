@@ -11,7 +11,9 @@ function useChecklist(group: string) {
   const [owned, setOwned] = useState<string[]>(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(key) ?? "[]");
-      return Array.isArray(saved) ? saved : [];
+      if (!Array.isArray(saved)) return [];
+      // Conserva la marca de la Pulsar al actualizar el nombre del kit.
+      return saved.map(name => name === "UNIT Pulsar ESP32-H2 o ESP32-C6" ? "UNIT Pulsar ESP32-H2" : name);
     } catch { return []; }
   });
   useEffect(() => {
@@ -51,7 +53,7 @@ export function PartsBench({ inventory, active }: { inventory: Inventory; active
         {parts.map((part, index) => (
           <div key={part.id}>
             {index === 0 && <h2>Electrónica y tornillos</h2>}
-            {part.file && !parts[index - 1]?.file && <h2>Impresión 3D</h2>}
+            {part.file && !parts[index - 1]?.file && <h2>Carcasa y soportes</h2>}
             <div className={s.row} data-active={active.includes(part) || undefined}>
               <input type="checkbox" checked={inventory.has(part)} aria-label={`Tengo · ${part.label}`}
                 onChange={() => inventory.toggle(part)} />
@@ -63,6 +65,24 @@ export function PartsBench({ inventory, active }: { inventory: Inventory; active
         ))}
       </div>
     </aside>
+  );
+}
+
+const tools = "Cautín, destornillador Phillips de precisión y cable USB-C de datos.";
+
+export function KitOverview() {
+  return (
+    <>
+      <h2 className={layout.sectionLabel}>Antes de empezar</h2>
+      <p className={layout.lessonIntro}>El kit incluye la <strong>UNIT Pulsar ESP32-H2</strong>. La carcasa y los soportes ya vienen impresos. No necesitas impresora 3D.</p>
+      <h2 className={layout.sectionLabel}>Herramientas</h2>
+      <p className={layout.lessonIntro}>{tools}</p>
+      <h2 className={layout.sectionLabel}>Cómo usar el taller</h2>
+      <ol className={layout.actionList}>
+        <li>Selecciona una pieza para verla en 3D y márcala cuando la tengas a mano.</li>
+        <li>Si ya tienes todo listo, empieza el armado y sigue los pasos en el visor.</li>
+      </ol>
+    </>
   );
 }
 
@@ -81,23 +101,24 @@ export function PartDetail({ part, inventory }: { part: Part; inventory: Invento
           <span className={s.box} aria-hidden="true">{has ? "✓" : ""}</span>
           {has ? "Lista" : "Marcar como lista"}
         </button>
-        {part.file && <a className={s.download} href={kubiAsset(`impresion/${part.file}`)} download>↓ {part.file}</a>}
       </div>
       <div className={s.usedIn}>
         <span>Se usa en</span>
         {part.steps.map((n) => <a key={n} href={`#kubi/armado/${n}`}>Paso {n}</a>)}
       </div>
-      {part.file && <>
-        <p className={s.role}>Usa soportes donde sea necesario. Limpia los bordes y comprueba el ajuste antes de unir las piezas.</p>
+      {part.file && <details>
+        <summary>Impresión 3D opcional · STL</summary>
+        <p>El kit ya incluye esta pieza. Para imprimir un repuesto, usa PLA con 10 % de relleno y soportes donde sea necesario. Limpia los bordes y comprueba el ajuste.</p>
+        <a className={s.download} href={kubiAsset(`impresion/${part.file}`)} download>↓ {part.file}</a>
         <div className={layout.gallery} data-wide>
           <ExpandableImage src={kubiAsset("Orientation.png")} title="Orientación de impresión" />
           <ExpandableImage src={kubiAsset("kubi-exploded.png")} title="Vista explotada de Kubi Basic" />
           <ExpandableImage src={kubiAsset("kubi-dimensions.png")} title="Diagrama dimensional de Kubi" />
         </div>
-      </>}
+      </details>}
       <details>
         <summary>Herramientas necesarias</summary>
-        <p>Impresora 3D con PLA, cautín, destornillador Phillips de precisión y cable USB-C de datos.</p>
+        <p>{tools}</p>
       </details>
     </div>
   );
