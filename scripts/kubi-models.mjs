@@ -1,6 +1,7 @@
 // Extrae piezas del GLB sin descomprimir ni volver a comprimir las mallas Draco.
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { Box3, Matrix4, Quaternion, Vector3 } from "three";
+import { addQwiicPair, replaceQwiicPlugs } from "./qwiic.mjs";
 
 const base = new URL("../public/kubi/", import.meta.url);
 const source = readFileSync(new URL("kubi-ensamble-cableado.glb", base));
@@ -28,24 +29,18 @@ const folder = new URL("piezas/", base);
 mkdirSync(folder, { recursive: true });
 const components = {
   pulsar: [475], battery: [14], oled: [10], qwiic: [67], bmi270: [602],
-  cables: [650, 651], ph2: [336], "screw-m12x4": [631], "screw-m2x5": [637],
+  cables: [], ph2: [336], "screw-m12x4": [631], "screw-m2x5": [637],
   Front: [617], Back: [608], BatteryHolder: [611], DisplayHolder: [614],
   SensorHolder: [626], MergePiece: [620],
 };
 
 function exportModel(name, roots) {
-  const { asset, extensionsUsed, extensionsRequired, materials } = gltf;
+  const { asset, extensionsUsed, extensionsRequired } = gltf;
+  // Excluye los materiales añadidos al final para los enchufes instalados.
+  const materials = gltf.materials.slice(0, gltf.materials.findIndex(m => m.name === "Carcasa de enchufe Qwiic") + 1);
   const out = { asset, extensionsUsed, extensionsRequired, materials, nodes: [], meshes: [],
     accessors: [], bufferViews: [], scene: 0, scenes: [{ nodes: [] }] };
-  const chunks = [];
-  let size = 0;
-  function append(bytes) {
-    const index = out.bufferViews.push({ buffer: 0, byteOffset: size, byteLength: bytes.length }) - 1;
-    const padding = Buffer.alloc((4 - bytes.length % 4) % 4);
-    chunks.push(bytes, padding);
-    size += bytes.length + padding.length;
-    return index;
-  }
+  const { append, write } = glbWriter(out);
   const meshes = new Map();
   const indices = new Map();
   function copyMesh(id) {
@@ -73,9 +68,8 @@ function exportModel(name, roots) {
   const center = (id) => bounds(id).getCenter(new Vector3());
   for (const id of roots) {
     const shift = center(id).negate();
-    const scale = name === "cables" ? 1 : 0.001;
+    const scale = 0.001;
     const group = { children: [copyNode(id)], scale: [scale, scale, scale] };
-    if (name === "cables") shift.set(0, 0, 0);
     if (name === "soldadura") {
       if (id === 475) {
         group.rotation = [0, 1, 0, 0];
@@ -108,13 +102,38 @@ function exportModel(name, roots) {
     move(336, [0, -14, 0], [0, 2.6, 4.8, 5.18]);
   }
 
-  out.buffers = [{ byteLength: size }];
-  const json = Buffer.from(JSON.stringify(out));
-  const padding = Buffer.alloc((4 - json.length % 4) % 4, 32);
-  const length = json.length + padding.length;
-  const header = Buffer.from(new Uint32Array([0x46546c67, 2, 28 + length + size, length, 0x4e4f534a]).buffer);
-  const binaryHeader = Buffer.from(new Uint32Array([size, 0x004e4942]).buffer);
-  writeFileSync(new URL(name + ".glb", folder), Buffer.concat([header, json, padding, binaryHeader, ...chunks]));
+  if (name === "cables") addQwiicPair(out, append);
+  write(new URL(name + ".glb", folder));
+}
+
+function glbWriter(out, initial = Buffer.alloc(0)) {
+  const chunks = [initial];
+  let size = initial.length;
+  function append(bytes) {
+    const index = out.bufferViews.push({ buffer: 0, byteOffset: size, byteLength: bytes.length }) - 1;
+    const padding = Buffer.alloc((4 - bytes.length % 4) % 4);
+    chunks.push(bytes, padding);
+    size += bytes.length + padding.length;
+    return index;
+  }
+  function write(file) {
+    out.buffers = [{ byteLength: size }];
+    const json = Buffer.from(JSON.stringify(out));
+    const padding = Buffer.alloc((4 - json.length % 4) % 4, 32);
+    const length = json.length + padding.length;
+    const header = Buffer.from(new Uint32Array([0x46546c67, 2, 28 + length + size, length, 0x4e4f534a]).buffer);
+    const binaryHeader = Buffer.from(new Uint32Array([size, 0x004e4942]).buffer);
+    writeFileSync(file, Buffer.concat([header, json, padding, binaryHeader, ...chunks]));
+  }
+  return { append, write };
+}
+
+// Permite volver a aplicar los enchufes tras una exportación nueva desde Blender.
+if (process.argv.includes("--enchufes") && !nodes[650].children) {
+  const assembly = structuredClone(gltf);
+  const { append, write } = glbWriter(assembly, bin);
+  replaceQwiicPlugs(assembly, append);
+  write(new URL("kubi-ensamble-cableado.glb", base));
 }
 
 for (const [name, roots] of Object.entries(components)) exportModel(name, roots);

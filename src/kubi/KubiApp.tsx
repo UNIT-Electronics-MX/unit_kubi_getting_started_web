@@ -138,6 +138,7 @@ function Assembly({ step, part, overview }: { overview: boolean; step: (typeof s
     setWiringView("general");
   }, [step, part]);
   let orbit: string | undefined;
+  if (isolated && part.id === "cables") orbit = "20deg 28deg auto";
   if (isolated && ["pulsar", "qwiic", "bmi270"].includes(part.id)) orbit = "155deg 72deg auto";
   if (solder) orbit = "159deg 65deg auto";
   if (step && step.number >= 7 && step.number <= 9) {
