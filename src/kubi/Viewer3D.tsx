@@ -6,6 +6,7 @@ import { FullscreenButton } from "@/ui/FullscreenButton";
 import viewerStyles from "@/ui/Viewer.module.css";
 import { ViewerAxes } from "@/ui/ViewerAxes";
 import { ViewerLook, useViewerLook } from "@/ui/ViewerLook";
+import { ViewerZoom } from "@/ui/ViewerZoom";
 
 export type ViewerClip = { start: number; end: number };
 
@@ -130,6 +131,7 @@ export function Viewer3D({ clip, file, alt, onSwitch, isolated = false, orbit = 
           </p>
         )}
         <ViewerAxes viewer={ref} ready={model === "ready"} />
+        <ViewerZoom viewer={ref} ready={model === "ready"} />
       </div>
       <div className={s.toolbar}>
         {isolated && onSwitch && <button type="button" className={s.playback} onClick={onSwitch}>
