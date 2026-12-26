@@ -1,10 +1,13 @@
+import { Topbar } from "@/ui/Topbar";
+import { StepHeader } from "@/ui/StepHeader";
+import { LessonCard, type LessonStep } from "@/ui/LessonCard";
+import ui from "@/ui/Shell.module.css";
 import { KitOverview, PartsBench, PartDetail, partLink, useInventory } from "./PartsBench";
 import { useEffect, useRef, useState } from "react";
 import { Viewer3D } from "./Viewer3D";
 import { ExpandableImage } from "@/ui/ExpandableImage";
 import { Connections, Firmware, setupSteps } from "./KubiDocs";
 import { exampleSteps } from "./Examples";
-import { Lesson, type LessonStep } from "./Lesson";
 import { fullClip, parts, kubiAsset, repository, steps } from "./content";
 import s from "./Kubi.module.css";
 
@@ -15,7 +18,6 @@ const navigation = [
   { id: "ejemplos", label: "Pruebas" },
 ] as const;
 
-const pad = (n: number) => String(n).padStart(2, "0");
 // Divide la instrucción en acciones cortas sin cortar medidas como «M1.2» o «3.7 V».
 const actions = (text: string) => text.split(/(?<=\.)\s+(?=[A-ZÁÉÍÓÚÑ])/);
 
@@ -59,7 +61,6 @@ export function KubiApp() {
   const [{ page, step, sub, part, overview }, setLocation] = useState(readLocation);
   const [lastStep, setLastStep] = useState(step?.number ?? 1);
   const root = useRef<HTMLDivElement>(null);
-  const resources = useRef<HTMLDetailsElement>(null);
   const navigated = useRef(false);
   useEffect(() => {
     const sync = () => {
@@ -67,7 +68,6 @@ export function KubiApp() {
       const location = readLocation();
       if (location.step) setLastStep(location.step.number);
       setLocation(location);
-      resources.current?.removeAttribute("open");
     };
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
@@ -82,36 +82,22 @@ export function KubiApp() {
   const lesson = lessons[page];
 
   return (
-    <div ref={root} className={s.app} data-assembly={workshop || undefined}>
-      <header className={s.topbar}>
-        <a className={s.brand} href="#kubi/componentes" aria-label="Kubi Desk Pet · Inicio">
-          <img src={kubiAsset("unit-logo.png")} alt="" width="36" height="36" />
-          <span className={s.brandName}>Kubi <b>Desk Pet</b></span>
-        </a>
-        <nav className={s.overviewNav} aria-label="Recorrido de Kubi">
-          {navigation.map(({ id, label }, index) => (
-            <a key={id} href={id === "armado" ? stepLink(lastStep) : `#kubi/${id}`}
-              aria-current={activeStage === id ? "location" : undefined}>
-              <span className={s.stageNumber}>{index + 1}</span>
-              <span>{label}</span>
-            </a>
-          ))}
-        </nav>
-        <details ref={resources} className={s.resources}>
-          <summary>Recursos</summary>
-          <nav aria-label="Recursos">
-            <a href="#kubi/conexiones" aria-current={page === "conexiones" ? "page" : undefined}>Cableado y pines</a>
-            <a href={repository}>Repositorio</a>
-            <a href={kubiAsset("referencia.pdf")}>Manual PDF</a>
-          </nav>
-        </details>
-      </header>
+    <div ref={root} className={ui.app} data-fixed={workshop || undefined}>
+      <Topbar logo={kubiAsset("unit-logo.png")} home="#kubi/componentes" name={["Kubi", "Desk Pet"]} navLabel="Recorrido de Kubi"
+        stages={navigation.map(({ id, label }) => ({
+          id, label, href: id === "armado" ? stepLink(lastStep) : `#kubi/${id}`, current: activeStage === id,
+        }))}
+        resources={[
+          { label: "Cableado y pines", href: "#kubi/conexiones", current: page === "conexiones" },
+          { label: "Repositorio", href: repository },
+          { label: "Manual PDF", href: kubiAsset("referencia.pdf") },
+        ]} />
       {workshop ? <Assembly step={step} part={part} overview={overview} />
-        : lesson ? <Lesson key={page} base={`#kubi/${page}`} current={sub} {...lesson} />
+        : lesson ? <LessonCard key={page} base={`#kubi/${page}`} current={sub} {...lesson} />
         : (
-        <main className={s.docs}>
-          <article className={s.article}>
-            <p className={s.eyebrow}>{page === "conexiones" ? "Recursos · Cableado" : "Extra · Programa final"}</p>
+        <main className={ui.docs}>
+          <article className={ui.article} data-numbered>
+            <p className={ui.eyebrow}>{page === "conexiones" ? "Recursos · Cableado" : "Extra · Programa final"}</p>
             {page === "conexiones" ? <Connections /> : <Firmware />}
           </article>
         </main>
@@ -151,63 +137,42 @@ function Assembly({ step, part, overview }: { overview: boolean; step: (typeof s
   const target = step?.number === 7 && wiringView === "qwiic" ? wiringViews.qwiic.target : undefined;
 
   return (
-    <main className={s.layout} aria-labelledby="assembly-title">
+    <main className={ui.layout} data-inventory aria-labelledby="assembly-title">
       <PartsBench inventory={inventory} active={step?.parts ?? (part ? [part] : [])} />
-      <header className={s.lessonHead}>
+      <header className={ui.lessonHead}>
         {step ? (
-          <>
-            <div className={s.stepHeading}>
-              <span className={s.stepBadge} aria-hidden="true">{pad(step.number)}</span>
-              <div>
-                <label className={s.stepPicker}>
-                  <span aria-hidden="true">Armado · Paso {step.number} de {steps.length}</span>
-                  <span className="visually-hidden">Ir a un paso del ensamble</span>
-                  <select value={step.number} onChange={(event) => { window.location.hash = stepLink(Number(event.target.value)); }}>
-                    {steps.map(({ number, title }) => <option key={number} value={number}>{number}. {title}</option>)}
-                  </select>
-                </label>
-                <h1 className={s.lessonTitle} id="assembly-title" tabIndex={-1}>{step.title}</h1>
-              </div>
-            </div>
-            <ol className={s.progress} aria-label="Progreso del ensamble">
-              {steps.map(({ number, title }) => (
-                <li key={number} data-state={number < step.number ? "done" : number === step.number ? "current" : undefined}>
-                  <a href={stepLink(number)} aria-label={`Paso ${number}: ${title}`}
-                    aria-current={number === step.number ? "step" : undefined} />
-                </li>
-              ))}
-            </ol>
-          </>
+          <StepHeader stage="Armado" current={step.number} titleId="assembly-title"
+            steps={steps.map(({ number, title }) => ({ title, href: stepLink(number), done: number < step.number }))} />
         ) : part ? (
           <>
-            <label className={s.stepPicker}>
+            <label className={ui.stepPicker}>
               <span>{part.file ? "Carcasa y soportes" : "Electrónica"} · Pieza {index + 1} de {parts.length}</span>
               <select aria-label="Seleccionar pieza" value={part.id}
                 onChange={(event) => { window.location.hash = partLink(parts[event.target.selectedIndex]!); }}>
                 {parts.map((item) => <option key={item.id} value={item.id}>{inventory.has(item) ? "✓ " : ""}{item.label}</option>)}
               </select>
             </label>
-            <h1 className={s.lessonTitle} id="assembly-title" tabIndex={-1}>{part.name}</h1>
+            <h1 className={ui.lessonTitle} id="assembly-title" tabIndex={-1}>{part.name}</h1>
           </>
         ) : (
           <>
-            <p className={s.eyebrow}>Kit · ESP32-H2</p>
-            <h1 className={s.lessonTitle} id="assembly-title" tabIndex={-1}>Kubi Desk Pet</h1>
+            <p className={ui.eyebrow}>Kit · ESP32-H2</p>
+            <h1 className={ui.lessonTitle} id="assembly-title" tabIndex={-1}>Kubi Desk Pet</h1>
           </>
         )}
       </header>
-      <section ref={bench} className={s.bench} aria-label="Modelo de ensamble">
+      <section ref={bench} className={ui.bench} aria-label="Modelo de ensamble">
         <Viewer3D key={home ? "inicio" : file} file={file} isolated={isolated}
           alt={isolated ? part.name : detail?.alt ?? "Kubi Basic en 3D"}
           onSwitch={part ? () => { window.location.hash = partLink(part) + (overview ? "" : "/completo"); } : undefined}
           clip={detail ? detailClip : step?.clip ?? fullClip} orbit={orbit} target={target}
           playbackLabel={step ? "Reproducir paso" : "Ver armado completo"} />
       </section>
-      <section className={s.lessonBody} ref={lessonBody} aria-label={step ? "Instrucciones del paso" : part ? "Ficha de la pieza" : "Contenido del kit"}>
+      <section className={ui.lessonBody} ref={lessonBody} aria-label={step ? "Instrucciones del paso" : part ? "Ficha de la pieza" : "Contenido del kit"}>
         {step ? (
           <>
-            <h2 className={s.sectionLabel}>Qué hacer</h2>
-            <ol className={s.actionList}>
+            <h2 className={ui.sectionLabel}>Qué hacer</h2>
+            <ol className={ui.actionList}>
               {actions(step.text).map((action, index) => (
                 <li key={action}>
                   {action}
@@ -226,20 +191,20 @@ function Assembly({ step, part, overview }: { overview: boolean; step: (typeof s
                 </li>
               ))}
             </ol>
-            <div className={s.stepParts}>
-              <h2 className={s.sectionLabel}>Piezas de este paso</h2>
+            <div className={ui.stepParts}>
+              <h2 className={ui.sectionLabel}>Piezas de este paso</h2>
               <ul>{step.parts.map((part) => <li key={part.id}><a href={partLink(part)}>
                 {part.perStep ?? part.quantity} × {part.label}
               </a></li>)}</ul>
             </div>
             {step.number === 7 && (
               <aside className={s.wiringNote}>
-                <h2>Vistas del cableado</h2>
+                <h2 className={ui.sectionLabel}>Vistas del cableado</h2>
                 <div className={s.wiringViews} role="group" aria-label="Vistas del cableado">
                   {wiringViewOrder.map((view) => (
-                    <button key={view} type="button" className={s.btnGhost} aria-pressed={wiringView === view} onClick={() => {
+                    <button key={view} type="button" className={ui.btnGhost} aria-pressed={wiringView === view} onClick={() => {
                       setWiringView(view);
-                      if (window.matchMedia("(max-width: 999px)").matches) bench.current?.scrollIntoView({ block: "start" });
+                      if (window.matchMedia("(max-width: 979px)").matches) bench.current?.scrollIntoView({ block: "start" });
                     }}>{wiringViews[view].label}</button>
                   ))}
                 </div>
@@ -248,8 +213,8 @@ function Assembly({ step, part, overview }: { overview: boolean; step: (typeof s
                 <small>El recorrido 3D es orientativo. <a href="https://www.sparkfun.com/qwiic">Estándar Qwiic</a></small>
               </aside>
             )}
-            <h2 className={s.sectionLabel}>Imágenes de montaje</h2>
-            <div className={s.gallery}>
+            <h2 className={ui.sectionLabel}>Imágenes de montaje</h2>
+            <div className={ui.gallery}>
               {step.images.map((image, i) => (
                 <ExpandableImage key={image} src={image} title={`Paso ${step.number} · Imagen ${i + 1}`} />
               ))}
@@ -260,26 +225,26 @@ function Assembly({ step, part, overview }: { overview: boolean; step: (typeof s
         ) : <KitOverview />}
       </section>
       {step ? (
-          <nav className={s.lessonFoot} aria-label="Navegación del ensamble">
-            <a className={s.btnGhost} href={step.number === 1 ? "#kubi/componentes" : stepLink(step.number - 1)}>
+          <nav className={ui.lessonFoot} aria-label="Navegación del ensamble">
+            <a className={ui.btnGhost} href={step.number === 1 ? "#kubi/componentes" : stepLink(step.number - 1)}>
               {step.number === 1 ? "← Piezas" : "← Atrás"}
             </a>
-            <a className={s.btnPrimary} href={step.number === steps.length ? "#kubi/configuracion" : stepLink(step.number + 1)}>
+            <a className={ui.btnPrimary} href={step.number === steps.length ? "#kubi/configuracion" : stepLink(step.number + 1)}>
               {step.number === steps.length ? "Configurar Arduino →" : step.number === 7 ? "Colocar la carcasa →" : "Siguiente →"}
             </a>
           </nav>
       ) : part ? (
-        <nav className={s.lessonFoot} aria-label="Navegación de piezas">
-          {previous ? <a className={s.btnGhost} href={partLink(previous)}>← Atrás</a>
-            : <a className={s.btnGhost} href="#kubi/componentes">← Inicio</a>}
-          <a className={s.btnPrimary} href={next ? partLink(next) : stepLink(1)}>
+        <nav className={ui.lessonFoot} aria-label="Navegación de piezas">
+          {previous ? <a className={ui.btnGhost} href={partLink(previous)}>← Atrás</a>
+            : <a className={ui.btnGhost} href="#kubi/componentes">← Inicio</a>}
+          <a className={ui.btnPrimary} href={next ? partLink(next) : stepLink(1)}>
             {!next ? "Empezar armado" : next.file && !part.file ? "Carcasa y soportes" : "Siguiente pieza"} →
           </a>
         </nav>
       ) : (
-        <nav className={s.lessonFoot} aria-label="Empezar con Kubi">
-          <a className={s.btnGhost} href={partLink(parts[0]!)}>Ver piezas</a>
-          <a className={s.btnPrimary} href={stepLink(1)}>Empezar armado →</a>
+        <nav className={ui.lessonFoot} aria-label="Empezar con Kubi">
+          <a className={ui.btnGhost} href={partLink(parts[0]!)}>Ver piezas</a>
+          <a className={ui.btnPrimary} href={stepLink(1)}>Empezar armado →</a>
         </nav>
       )}
     </main>

@@ -1,19 +1,19 @@
 import { ExpandableImage } from "@/ui/ExpandableImage";
 import { controller, kubiAsset, library, repository } from "./content";
-import type { LessonStep } from "./Lesson";
-import s from "./Kubi.module.css";
+import type { LessonStep } from "@/ui/LessonCard";
+import ui from "@/ui/Shell.module.css";
 
 export function Connections() {
   return (
     <>
       <h1 tabIndex={-1}>Conexiones de Kubi Basic</h1>
       <p>Completa las conexiones tras fijar la Pulsar y antes de cerrar la carcasa.</p>
-      <aside className={s.tip} data-tone="warn">
+      <aside className={ui.tip} data-tone="warn">
         <strong>Revisa la polaridad</strong>
         <p>Alinea los conectores QWIIC y verifica la polaridad de la batería antes de enchufarla.</p>
       </aside>
-      <div className={s.documentSplit}>
-        <div className={s.tableWrap}>
+      <div className={ui.documentSplit}>
+        <div className={ui.tableWrap}>
           <table>
             <thead><tr><th>Módulo</th><th>Conexión</th></tr></thead>
             <tbody>
@@ -25,13 +25,13 @@ export function Connections() {
             </tbody>
           </table>
         </div>
-        <figure className={s.illustration}>
+        <figure className={ui.illustration}>
           <ExpandableImage src={kubiAsset("kubi-electronics.png")} title="Vista posterior con la electrónica instalada" />
           <figcaption>Vista posterior de la electrónica instalada</figcaption>
         </figure>
       </div>
       <h2>Bus I²C del firmware de referencia</h2>
-      <div className={s.tableWrap}>
+      <div className={ui.tableWrap}>
         <table>
           <thead><tr><th>Placa</th><th>SDA</th><th>SCL</th></tr></thead>
           <tbody>
@@ -41,9 +41,9 @@ export function Connections() {
         </table>
       </div>
       <p>OLED SSD1306 <code>0x3C</code> · BMI270 <code>0x69</code></p>
-      <div className={s.actions}>
-        <a className={s.btnGhost} href="#kubi/armado/7">← Ver el cableado en 3D</a>
-        <a className={s.btnPrimary} href="#kubi/armado/8">Colocar la carcasa →</a>
+      <div className={ui.actions}>
+        <a className={ui.btnGhost} href="#kubi/armado/7">← Ver el cableado en 3D</a>
+        <a className={ui.btnPrimary} href="#kubi/armado/8">Colocar la carcasa →</a>
       </div>
     </>
   );
@@ -55,11 +55,11 @@ export const setupSteps: LessonStep[] = [
     intro: "Con Kubi armado, prepara Arduino IDE para cargar las pruebas de la pantalla y del sensor.",
     body: (
       <>
-        <ol className={s.numbered}>
+        <ol className={ui.numbered}>
           <li>En Arduino IDE, abre el Gestor de placas e instala el soporte <strong>esp32 de Espressif Systems</strong>.</li>
           <li>Conecta la Pulsar con un cable USB-C de datos.</li>
         </ol>
-        <aside className={s.tip} data-tone="warn">
+        <aside className={ui.tip} data-tone="warn">
           <strong>Usa un cable de datos</strong>
           <p>Algunos cables USB-C solo cargan. Si la Pulsar no aparece como puerto en Arduino IDE, prueba con otro cable.</p>
         </aside>
@@ -70,12 +70,12 @@ export const setupSteps: LessonStep[] = [
     title: "Elige tu placa y activa USB CDC",
     intro: "Indica a Arduino qué Pulsar tienes y habilita el Monitor Serie por USB.",
     body: (
-      <div className={s.documentSplit}>
-        <ol className={s.numbered}>
+      <div className={ui.documentSplit}>
+        <ol className={ui.numbered}>
           <li>Para la Pulsar del kit, selecciona <strong>ESP32H2 Dev Module</strong>. Solo si usas una Pulsar ESP32-C6, selecciona <strong>ESP32C6 Dev Module</strong>. Elige el puerto que apareció al conectarla.</li>
           <li>En Herramientas activa <strong>USB CDC On Boot</strong> para leer la salida en el Monitor Serie por USB.</li>
         </ol>
-        <figure className={s.illustration}>
+        <figure className={ui.illustration}>
           <ExpandableImage src={kubiAsset("firmware/cdc.png")} title="Opción USB CDC On Boot en Arduino IDE" />
           <figcaption>USB CDC On Boot en el menú Herramientas</figcaption>
         </figure>
@@ -90,7 +90,7 @@ export function Firmware() {
       <h1 tabIndex={-1}>Activa Kubi</h1>
       <p>Cuando la pantalla y el BMI270 respondan, carga el programa que quieras usar a diario.</p>
       <h2>Web Bluetooth con Pulsar ESP32-H2</h2>
-      <ol className={s.numbered}>
+      <ol className={ui.numbered}>
         <li>En el Gestor de bibliotecas de Arduino IDE instala <code>Devlab_BL</code>.</li>
         <li>Abre un ejemplo para Kubi H2 de la biblioteca, cárgalo y verifica en el Monitor Serie que haya iniciado.</li>
         <li>En Google Chrome, abre el <a href={controller}>controlador Web Bluetooth</a> y selecciona el dispositivo Kubi.</li>
@@ -104,7 +104,7 @@ export function Firmware() {
         <li>Envía un mensaje o la temperatura actual a la OLED.</li>
         <li>Prueba el temporizador Pomodoro y sincroniza la hora desde el controlador. El reloj también puede usar un RTC si el firmware y el montaje lo incluyen.</li>
       </ul>
-      <div className={s.gallery} data-wide>
+      <div className={ui.gallery} data-wide>
         <ExpandableImage src={kubiAsset("firmware/devlab_lib.png")} title="Gestor de bibliotecas de Arduino IDE" />
         <ExpandableImage src={kubiAsset("firmware/web_bluetooth.png")} title="Interfaz del controlador Web Bluetooth" />
         <ExpandableImage src={kubiAsset("firmware/web_bluetooth_linker.png")} title="Selección de Kubi por Bluetooth" />

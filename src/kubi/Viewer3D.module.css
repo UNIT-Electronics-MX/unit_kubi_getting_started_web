@@ -5,33 +5,11 @@
   min-block-size: 0;
   overflow: hidden;
 }
-.canvas {
-  position: relative;
-  isolation: isolate;
-  min-block-size: 0;
-  overflow: hidden;
-  background:
-    radial-gradient(ellipse at 50% 42%, #fff9, transparent 74%),
-    radial-gradient(circle at 1px 1px, #697a8c30 1px, transparent 0) 0 0 / 20px 20px,
-    #edf0f2;
-}
-.viewer { display: block; inline-size: 100%; block-size: 100%; --progress-bar-color: var(--copper); }
-.axisGizmo {
-  position: absolute; inset-block-start: 8px; inset-inline-end: 8px;
-  pointer-events: none;
-}
-.axisGizmo svg { display: block; }
-.status {
-  position: absolute; inset: auto 12px 10px; width: fit-content; max-width: calc(100% - 24px); margin: auto;
-  padding: 6px 14px; border: 1px solid var(--card-border); border-radius: 999px; background: rgb(255 255 255 / .92); color: var(--ink-soft);
-  box-shadow: var(--shadow-card);
-  text-align: center; font-size: .875rem;
-}
 .toolbar {
   display: flex; align-items: center; gap: 10px; justify-content: space-between;
   padding: 10px 12px; border-block-start: 1px solid var(--card-border); background: var(--surface);
 }
-.playback, .fullscreen {
+.playback {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   min-block-size: 40px; padding: 7px 11px;
   border: 1px solid var(--card-border); border-radius: 8px;
@@ -39,16 +17,9 @@
   font: 650 .8125rem/1.2 var(--font-body, system-ui); cursor: pointer;
 }
 .playback { background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent-line); border-radius: 999px; padding-inline: 14px; }
-.playback:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: #fff; }
+.playback:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: var(--accent-on); }
 .playback:disabled { opacity: .5; cursor: default; }
 .playback svg { inline-size: 16px; block-size: 16px; fill: currentColor; }
-.fullscreen { margin-inline-start: auto; border-radius: 999px; padding-inline: 14px; background: var(--surface); }
-.fullscreen:hover { background: var(--bg); }
-.fullscreen svg { inline-size: 17px; block-size: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-@media (max-width: 600px) {
-  .fullscreen span { display: none; }
-  .axisGizmo svg { inline-size: 68px; block-size: 68px; }
-}
 .toolbar { flex-wrap: wrap; gap: 6px; }
 .timeline { flex: 1 0 100%; display: flex; align-items: center; gap: 12px; }
 .timeline input { flex: 1; min-width: 0; accent-color: var(--copper); cursor: pointer; }
@@ -56,8 +27,7 @@
 .reset { background: transparent; border: none; font-size: 22px; cursor: pointer; padding: 3px 8px; }
 .stage { container-type: inline-size; }
 @container (max-width: 480px) {
-  .fullscreen span { display: none; }
-  .fullscreen, .playback { padding-inline: 9px; }
+  .playback { padding-inline: 9px; }
 }
 .hint { font-size: .8rem; color: var(--muted); margin-inline-start: 6px; }
 .back { border: none; padding: 4px; background: transparent; color: var(--accent-ink); font-size: .82rem; cursor: pointer; }

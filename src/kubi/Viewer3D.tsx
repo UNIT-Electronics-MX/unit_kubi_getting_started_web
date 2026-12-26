@@ -2,8 +2,10 @@ import { createElement, useEffect, useLayoutEffect, useRef, useState } from "rea
 import type { ModelViewerElement } from "@google/model-viewer";
 import { kubiAsset } from "./content";
 import s from "./Viewer3D.module.css";
-import { FullscreenButton } from "./Fullscreen";
-import { AxisGizmo } from "./AxisGizmo";
+import { FullscreenButton } from "@/ui/FullscreenButton";
+import viewerStyles from "@/ui/Viewer.module.css";
+import { ViewerAxes } from "@/ui/ViewerAxes";
+import { ViewerLook, useViewerLook } from "@/ui/ViewerLook";
 
 export type ViewerClip = { start: number; end: number };
 
@@ -17,11 +19,11 @@ export function Viewer3D({ clip, file, alt, onSwitch, isolated = false, orbit = 
   target?: string;
   playbackLabel: string;
 }) {
+  const look = useViewerLook();
   const ref = useRef<ModelViewerElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const [engine, setEngine] = useState<"loading" | "ready" | "error">("loading");
   const [model, setModel] = useState<"loading" | "ready" | "error">("loading");
-  const [orientation, setOrientation] = useState<{ theta: number; phi: number }>();
 
   useEffect(() => {
     let disposed = false;
@@ -39,10 +41,6 @@ export function Viewer3D({ clip, file, alt, onSwitch, isolated = false, orbit = 
   useEffect(() => {
     const viewer = ref.current;
     if (!viewer || engine !== "ready") return;
-    const syncOrientation = () => {
-      const { theta, phi } = viewer.getCameraOrbit();
-      setOrientation((previous) => previous?.theta === theta && previous.phi === phi ? previous : { theta, phi });
-    };
     const loaded = () => {
       // El frente y la tapa comparten este material en el ensamble y en las piezas sueltas.
       const shell = viewer.model?.getMaterialByName("ABS (azul)");
@@ -51,17 +49,14 @@ export function Viewer3D({ clip, file, alt, onSwitch, isolated = false, orbit = 
         shell.pbrMetallicRoughness.setRoughnessFactor(0.92);
       }
       setModel(isolated || viewer.availableAnimations.length ? "ready" : "error");
-      syncOrientation();
     };
     const failed = () => setModel("error");
     viewer.addEventListener("load", loaded);
     viewer.addEventListener("error", failed);
-    viewer.addEventListener("camera-change", syncOrientation);
     viewer.setAttribute("src", kubiAsset(file));
     return () => {
       viewer.removeEventListener("load", loaded);
       viewer.removeEventListener("error", failed);
-      viewer.removeEventListener("camera-change", syncOrientation);
     };
   }, [engine, file, isolated]);
 
@@ -114,10 +109,11 @@ export function Viewer3D({ clip, file, alt, onSwitch, isolated = false, orbit = 
 
   return (
     <div ref={stageRef} className={s.stage}>
-      <div className={s.canvas}>
+      <div className={viewerStyles.canvas} data-bg={look.background}>
+        <ViewerLook />
         {engine === "ready" && createElement("model-viewer", {
           ref,
-          className: s.viewer,
+          className: viewerStyles.viewer,
           alt,
           "camera-controls": "",
           "camera-orbit": orbit,
@@ -127,17 +123,17 @@ export function Viewer3D({ clip, file, alt, onSwitch, isolated = false, orbit = 
           "touch-action": "none",
           "interaction-prompt": "none",
           "shadow-intensity": ".8",
-          exposure: "0.95",
+          exposure: look.exposure,
           "tone-mapping": "neutral",
           "environment-image": "neutral",
           loading: "eager",
         })}
         {(unavailable || model !== "ready") && (
-          <p className={s.status} role="status">
+          <p className={viewerStyles.status} role="status">
             {unavailable ? "No se pudo cargar el modelo 3D." : "Cargando modelo 3D…"}
           </p>
         )}
-        {model === "ready" && orientation && <div className={s.axisGizmo}><AxisGizmo {...orientation} /></div>}
+        <ViewerAxes viewer={ref} ready={model === "ready"} />
       </div>
       <div className={s.toolbar}>
         {isolated && onSwitch && <button type="button" className={s.playback} onClick={onSwitch}>

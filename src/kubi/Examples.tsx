@@ -1,7 +1,8 @@
 import scan from "./examples/kubi_i2c.ino?raw";
 import oled from "./examples/kubi_oled.ino?raw";
 import motion from "./examples/kubi_movimiento.ino?raw";
-import type { LessonStep } from "./Lesson";
+import type { LessonStep } from "@/ui/LessonCard";
+import ui from "@/ui/Shell.module.css";
 import s from "./Kubi.module.css";
 
 const examples = [
@@ -33,7 +34,7 @@ export const exampleSteps: LessonStep[] = [
     title: "Prepara la carga",
     intro: "Carga los ejemplos en orden: primero comprueba que Arduino detecte los dos módulos, luego prueba la pantalla y el sensor por separado. Los sketches usan los pines de Kubi Basic para Pulsar ESP32-H2 y ESP32-C6.",
     body: (
-      <ol className={s.numbered}>
+      <ol className={ui.numbered}>
         <li>Selecciona tu placa y puerto en Arduino IDE. Consulta la <a href="#kubi/configuracion">configuración inicial</a> si es tu primera carga.</li>
         <li>Instala las bibliotecas del ejemplo. Descarga el archivo y guárdalo en una carpeta con el mismo nombre, sin la extensión <code>.ino</code>.</li>
         <li>Abre el sketch y cárgalo. La carga reemplaza el programa que esté en la placa.</li>
@@ -48,15 +49,15 @@ export const exampleSteps: LessonStep[] = [
         <div className={s.exampleMeta}>
           <div className={s.exampleFact}><span>Archivo</span><code>{file}</code></div>
           <div className={s.exampleFact}><span>Bibliotecas</span>{libraries}</div>
-          <a className={s.btnPrimary} href={`data:text/plain;charset=utf-8,${encodeURIComponent(code)}`} download={file}>↓ Descargar {file}</a>
+          <a className={ui.btnPrimary} href={`data:text/plain;charset=utf-8,${encodeURIComponent(code)}`} download={file}>↓ Descargar {file}</a>
           {index === 0 && (
-            <aside className={s.tip} data-tone="warn">
+            <aside className={ui.tip} data-tone="warn">
               <strong>¿Falta un dispositivo?</strong>
               <p>Revisa los arneses en <a href="#kubi/conexiones">Cableado y pines</a>.</p>
             </aside>
           )}
         </div>
-        <pre className={s.code}><code>{code}</code></pre>
+        <pre className={ui.code}><code>{code}</code></pre>
       </div>
     ),
   })),

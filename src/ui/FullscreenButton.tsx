@@ -1,7 +1,8 @@
 import { useEffect, useState, type RefObject } from "react";
-import s from "./Viewer3D.module.css";
+import s from "./Viewer.module.css";
 
-export function FullscreenButton({ target }: { target: RefObject<HTMLElement | null> }) {
+/** `floating` lo coloca sobre la esquina del visor; sin él, ocupa su lugar en una barra. */
+export function FullscreenButton({ target, floating = false }: { target: RefObject<HTMLElement | null>; floating?: boolean }) {
   const [active, setActive] = useState(false);
 
   useEffect(() => {
@@ -12,7 +13,7 @@ export function FullscreenButton({ target }: { target: RefObject<HTMLElement | n
 
   if (!document.fullscreenEnabled) return null;
   return (
-    <button type="button" className={s.fullscreen} aria-pressed={active}
+    <button type="button" className={s.fullscreen} data-floating={floating || undefined} aria-pressed={active}
       aria-label={active ? "Salir de pantalla completa" : "Ver en pantalla completa"}
       onClick={() => {
         if (document.fullscreenElement) void document.exitFullscreen();

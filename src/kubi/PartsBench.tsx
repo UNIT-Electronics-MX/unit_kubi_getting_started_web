@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { kubiAsset, parts, type Part } from "./content";
+import { Inventory as InventoryList } from "@/ui/Inventory";
 import { ExpandableImage } from "@/ui/ExpandableImage";
 import s from "./PartsBench.module.css";
-import layout from "./Kubi.module.css";
+import ui from "@/ui/Shell.module.css";
 
 export const partLink = (part: Part) => `#kubi/componentes/${part.id}`;
 
@@ -37,34 +38,16 @@ export function useInventory() {
 
 type Inventory = ReturnType<typeof useInventory>;
 
+const inventoryItems = parts.map((part) => ({
+  id: part.id, label: part.label, quantity: part.quantity, href: partLink(part),
+  group: part.file ? "Carcasa y soportes" : "Electrónica y tornillos",
+}));
+const partById = (id: string) => parts.find((part) => part.id === id)!;
+
 export function PartsBench({ inventory, active }: { inventory: Inventory; active: Part[] }) {
-  const ready = parts.filter(inventory.has).length;
-  const list = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    list.current?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
-  }, [active[0]]);
   return (
-    <aside className={s.list} aria-label="Inventario">
-      <div className={s.listHead}>
-        <strong>Inventario · {ready}/{parts.length}</strong>
-        <span className={s.meter}><span style={{ width: `${ready / parts.length * 100}%` }} /></span>
-      </div>
-      <div ref={list} className={s.items}>
-        {parts.map((part, index) => (
-          <div key={part.id}>
-            {index === 0 && <h2>Electrónica y tornillos</h2>}
-            {part.file && !parts[index - 1]?.file && <h2>Carcasa y soportes</h2>}
-            <div className={s.row} data-active={active.includes(part) || undefined}>
-              <input type="checkbox" checked={inventory.has(part)} aria-label={`Tengo · ${part.label}`}
-                onChange={() => inventory.toggle(part)} />
-              <a href={partLink(part)} aria-current={active.includes(part) ? "true" : undefined}>
-                {part.label}<span>×{part.quantity}</span>
-              </a>
-            </div>
-          </div>
-        ))}
-      </div>
-    </aside>
+    <InventoryList items={inventoryItems} active={active.map(({ id }) => id)}
+      has={(id) => inventory.has(partById(id))} onToggle={(id) => inventory.toggle(partById(id))} />
   );
 }
 
@@ -73,12 +56,12 @@ const tools = "Cautín, destornillador Phillips de precisión y cable USB-C de d
 export function KitOverview() {
   return (
     <>
-      <h2 className={layout.sectionLabel}>Antes de empezar</h2>
-      <p className={layout.lessonIntro}>El kit incluye la <strong>UNIT Pulsar ESP32-H2</strong>. La carcasa y los soportes ya vienen impresos. No necesitas impresora 3D.</p>
-      <h2 className={layout.sectionLabel}>Herramientas</h2>
-      <p className={layout.lessonIntro}>{tools}</p>
-      <h2 className={layout.sectionLabel}>Cómo usar el taller</h2>
-      <ol className={layout.actionList}>
+      <h2 className={ui.sectionLabel}>Antes de empezar</h2>
+      <p className={ui.lessonIntro}>El kit incluye la <strong>UNIT Pulsar ESP32-H2</strong>. La carcasa y los soportes ya vienen impresos. No necesitas impresora 3D.</p>
+      <h2 className={ui.sectionLabel}>Herramientas</h2>
+      <p className={ui.lessonIntro}>{tools}</p>
+      <h2 className={ui.sectionLabel}>Cómo usar el taller</h2>
+      <ol className={ui.actionList}>
         <li>Selecciona una pieza para verla en 3D y márcala cuando la tengas a mano.</li>
         <li>Si ya tienes todo listo, empieza el armado y sigue los pasos en el visor.</li>
       </ol>
@@ -110,7 +93,7 @@ export function PartDetail({ part, inventory }: { part: Part; inventory: Invento
         <summary>Impresión 3D opcional · STL</summary>
         <p>El kit ya incluye esta pieza. Para imprimir un repuesto, usa PLA con 10 % de relleno y soportes donde sea necesario. Limpia los bordes y comprueba el ajuste.</p>
         <a className={s.download} href={kubiAsset(`impresion/${part.file}`)} download>↓ {part.file}</a>
-        <div className={layout.gallery} data-wide>
+        <div className={ui.gallery} data-wide>
           <ExpandableImage src={kubiAsset("Orientation.png")} title="Orientación de impresión" />
           <ExpandableImage src={kubiAsset("kubi-exploded.png")} title="Vista explotada de Kubi Basic" />
           <ExpandableImage src={kubiAsset("kubi-dimensions.png")} title="Diagrama dimensional de Kubi" />
