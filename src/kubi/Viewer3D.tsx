@@ -28,11 +28,7 @@ export function Viewer3D({ clip, file, alt, onSwitch, isolated = false, orbit = 
   useEffect(() => {
     let disposed = false;
     void import("@google/model-viewer").then(
-      ({ ModelViewerElement }) => {
-        if (disposed) return;
-        ModelViewerElement.dracoDecoderLocation = new URL(kubiAsset("draco/"), document.baseURI).href;
-        setEngine("ready");
-      },
+      () => { if (!disposed) setEngine("ready"); },
       () => { if (!disposed) setEngine("error"); },
     );
     return () => { disposed = true; };
