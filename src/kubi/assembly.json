@@ -41,19 +41,19 @@
     },
     {
       "paso": 7,
-      "titulo": "Fijar el Pulsar al BatteryHolder con 2 tornillos M2x5",
+      "titulo": "Colocar el Pulsar en el BatteryHolder y conectar los cables",
       "inicio_s": 31.24,
       "fin_s": 36.42
     },
     {
       "paso": 8,
-      "titulo": "Colocar el conjunto electrónico dentro del Front",
+      "titulo": "Colocar el conjunto electrónico dentro del Front y fijar el Pulsar con 2 tornillos M2x5",
       "inicio_s": 36.44,
       "fin_s": 41.62
     },
     {
       "paso": 9,
-      "titulo": "Colocar las dos MergePiece en los costados del Front",
+      "titulo": "Deslizar las dos MergePiece desde atrás en las ranuras interiores del Front",
       "inicio_s": 41.64,
       "fin_s": 46.82
     },

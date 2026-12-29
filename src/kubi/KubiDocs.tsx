@@ -1,13 +1,17 @@
 import { ExpandableImage } from "@/ui/ExpandableImage";
 import { controller, kubiAsset, library, repository } from "./content";
+import { Flasher } from "./Flasher";
+import { firmwares } from "./firmware";
+import kubiCode from "./examples/kubiAdvanceAcc.ino?raw";
 import type { LessonStep } from "@/ui/LessonCard";
 import ui from "@/ui/Shell.module.css";
+import s from "./Kubi.module.css";
 
 export function Connections() {
   return (
     <>
       <h1 tabIndex={-1}>Conexiones de Kubi Basic</h1>
-      <p>Completa las conexiones tras fijar la Pulsar y antes de cerrar la carcasa.</p>
+      <p>Completa las conexiones tras colocar la Pulsar y antes de insertar la electrónica en la carcasa.</p>
       <aside className={ui.tip} data-tone="warn">
         <strong>Revisa la polaridad</strong>
         <p>Alinea los conectores QWIIC y verifica la polaridad de la batería antes de enchufarla.</p>
@@ -49,20 +53,34 @@ export function Connections() {
   );
 }
 
+const boardsUrl = "https://raw.githubusercontent.com/UNIT-Electronics/Uelectronics-ESP32-Arduino-Package/main/package_Uelectronics_esp32_index.json";
+
+/** Las dos formas de completar la etapa Cargar. */
+function LoadMethod({ current }: { current: "firmware" | "configuracion" }) {
+  return (
+    <nav className={s.methods} aria-label="Forma de cargar el programa">
+      <a href="#kubi/firmware" aria-current={current === "firmware" ? "true" : undefined}>
+        <strong>Desde el navegador</strong><span>Recomendado. Sin instalar nada, con Chrome o Edge.</span>
+      </a>
+      <a href="#kubi/configuracion" aria-current={current === "configuracion" ? "true" : undefined}>
+        <strong>Con Arduino IDE</strong><span>En tu computadora, para ver o modificar el código.</span>
+      </a>
+    </nav>
+  );
+}
+
 export const setupSteps: LessonStep[] = [
   {
-    title: "Instala el soporte ESP32",
-    intro: "Con Kubi armado, prepara Arduino IDE para cargar las pruebas de la pantalla y del sensor.",
+    title: "Instala el paquete UNIT Electronics ESP32",
     body: (
       <>
+        <LoadMethod current="configuracion" />
         <ol className={ui.numbered}>
-          <li>En Arduino IDE, abre el Gestor de placas e instala el soporte <strong>esp32 de Espressif Systems</strong>.</li>
+          <li>En Arduino IDE, abre Archivo → Preferencias y pega esta dirección en <strong>URL adicionales de Gestor de placas</strong>.</li>
+          <li>Abre el Gestor de placas, busca <strong>UNIT Electronics ESP32</strong> e instálalo.</li>
           <li>Conecta la Pulsar con un cable USB-C de datos.</li>
         </ol>
-        <aside className={ui.tip} data-tone="warn">
-          <strong>Usa un cable de datos</strong>
-          <p>Algunos cables USB-C solo cargan. Si la Pulsar no aparece como puerto en Arduino IDE, prueba con otro cable.</p>
-        </aside>
+        <pre className={ui.code}><code>{boardsUrl}</code></pre>
       </>
     ),
   },
@@ -70,47 +88,109 @@ export const setupSteps: LessonStep[] = [
     title: "Elige tu placa y activa USB CDC",
     intro: "Indica a Arduino qué Pulsar tienes y habilita el Monitor Serie por USB.",
     body: (
-      <div className={ui.documentSplit}>
+      <div className={s.split}>
+        <div>
         <ol className={ui.numbered}>
-          <li>Para la Pulsar del kit, selecciona <strong>ESP32H2 Dev Module</strong>. Solo si usas una Pulsar ESP32-C6, selecciona <strong>ESP32C6 Dev Module</strong>. Elige el puerto que apareció al conectarla.</li>
-          <li>En Herramientas activa <strong>USB CDC On Boot</strong> para leer la salida en el Monitor Serie por USB.</li>
+          <li>En Herramientas → Placa → UNIT Electronics ESP32, elige <strong>ESP32H2 Dev Module</strong> para la Pulsar del kit. Solo si usas una Pulsar ESP32-C6, elige <strong>ESP32C6 Dev Module</strong>.</li>
+          <li>En Herramientas → Puerto, elige el que apareció al conectarla.</li>
+          <li>En Herramientas, activa <strong>USB CDC On Boot</strong>.</li>
         </ol>
-        <figure className={ui.illustration}>
+        </div>
+        <div>
+        <div className={ui.gallery}>
+          <ExpandableImage src={kubiAsset("firmware/placa.png")} title="Selección de ESP32H2 Dev Module" />
           <ExpandableImage src={kubiAsset("firmware/cdc.png")} title="Opción USB CDC On Boot en Arduino IDE" />
-          <figcaption>USB CDC On Boot en el menú Herramientas</figcaption>
-        </figure>
+        </div>
+        </div>
+      </div>
+    ),
+  },
+  {
+    title: "Abre el código de Kubi",
+    intro: "El programa completo viene como ejemplo de la biblioteca DevLab_BL. Puedes usarlo tal cual o modificarlo.",
+    body: (
+      <div className={s.split}>
+        <div>
+        <ol className={ui.numbered}>
+          <li>En el Gestor de bibliotecas, instala <strong>DevLab_BL</strong> y acepta instalar también sus dependencias.</li>
+          <li>Abre Archivo → Ejemplos → DevLab_BL → <strong>kubiAdvanceAcc</strong>.</li>
+          <li>Cárgalo con el botón Subir. También puedes usar Programa → Exportar binario compilado y <a href="#kubi/firmware">cargar tu .bin desde el navegador</a>.</li>
+        </ol>
+        <div className={ui.gallery}>
+          <ExpandableImage src={kubiAsset("firmware/devlab_lib.png")} title="DevLab_BL en el Gestor de bibliotecas" />
+          <ExpandableImage src={kubiAsset("firmware/ejemplo.png")} title="Ejemplo kubiAdvanceAcc de DevLab_BL" />
+        </div>
+        </div>
+        <div>
+        <h2 className={ui.sectionLabel}>Código · kubiAdvanceAcc.ino</h2>
+        <pre className={ui.code}><code>{kubiCode}</code></pre>
+        <div className={ui.actions}>
+          <a className={ui.btnGhost} href={`${repository}/tree/main/software`}>Más programas en el repositorio</a>
+          <a className={ui.btnPrimary} href={`data:text/plain;charset=utf-8,${encodeURIComponent(kubiCode)}`} download="kubiAdvanceAcc.ino">↓ Descargar kubiAdvanceAcc.ino</a>
+        </div>
+        </div>
+      </div>
+    ),
+  },
+  {
+    title: "Alternativa: esptool en la terminal",
+    intro: "Usa esta opción solo si no puedes cargar desde el navegador ni desde Arduino IDE. Si ya cargaste Kubi, continúa.",
+    body: (
+      <div className={s.split}>
+        <div>
+        <ol className={ui.numbered}>
+          <li>Descarga el programa compilado para tu placa y abre una terminal en esa carpeta.</li>
+          <li>Con Python instalado, instala esptool 5 o posterior.</li>
+          <li>Conecta la Pulsar y ejecuta la carga. esptool busca el puerto; si tienes varias placas, añade <code>--port</code> con el tuyo, por ejemplo <code>COM5</code> o <code>/dev/ttyACM0</code>, antes de <code>write-flash</code>.</li>
+          <li>Al terminar, pulsa RESET en la Pulsar si Kubi no arranca solo.</li>
+        </ol>
+        </div>
+        <div>
+        <pre className={ui.code}><code>{`python -m pip install "esptool>=5"
+
+${firmwares.map(({ chip, target, file }) => `# Pulsar ${chip}\npython -m esptool --chip ${target} write-flash 0x0 ${file}`).join("\n\n")}`}</code></pre>
+        <div className={ui.actions}>
+          {firmwares.map(({ chip, file, url }) => (
+            <a key={file} className={chip === "ESP32-H2" ? ui.btnPrimary : ui.btnGhost} href={url} download={file}>↓ Descargar para {chip}</a>
+          ))}
+        </div>
+        </div>
       </div>
     ),
   },
 ];
 
-export function Firmware() {
-  return (
-    <>
-      <h1 tabIndex={-1}>Activa Kubi</h1>
-      <p>Cuando la pantalla y el BMI270 respondan, carga el programa que quieras usar a diario.</p>
-      <h2>Web Bluetooth con Pulsar ESP32-H2</h2>
-      <ol className={ui.numbered}>
-        <li>En el Gestor de bibliotecas de Arduino IDE instala <code>Devlab_BL</code>.</li>
-        <li>Abre un ejemplo para Kubi H2 de la biblioteca, cárgalo y verifica en el Monitor Serie que haya iniciado.</li>
-        <li>En Google Chrome, abre el <a href={controller}>controlador Web Bluetooth</a> y selecciona el dispositivo Kubi.</li>
-      </ol>
-      <h2>Código de referencia</h2>
-      <p>El repositorio contiene programas independientes para <a href={`${repository}/tree/main/software/kubi`}>ESP32-H2</a> y <a href={`${repository}/tree/main/software/kubi_c6`}>ESP32-C6</a>. Los ejemplos con Web Bluetooth para H2 se encuentran en <a href={library}>Devlab_BL</a>.</p>
-      <h2>Control desde el navegador</h2>
-      <p>Con un ejemplo H2 compatible en ejecución, abre el <a href={controller}>controlador Web Bluetooth</a> en Google Chrome y selecciona el dispositivo Kubi. Las funciones disponibles dependen del firmware que hayas cargado.</p>
-      <ul>
-        <li>Activa expresiones o prueba el modo automático inclinando Kubi para disparar reacciones con el BMI270.</li>
-        <li>Envía un mensaje o la temperatura actual a la OLED.</li>
-        <li>Prueba el temporizador Pomodoro y sincroniza la hora desde el controlador. El reloj también puede usar un RTC si el firmware y el montaje lo incluyen.</li>
-      </ul>
-      <div className={ui.gallery} data-wide>
-        <ExpandableImage src={kubiAsset("firmware/devlab_lib.png")} title="Gestor de bibliotecas de Arduino IDE" />
-        <ExpandableImage src={kubiAsset("firmware/web_bluetooth.png")} title="Interfaz del controlador Web Bluetooth" />
-        <ExpandableImage src={kubiAsset("firmware/web_bluetooth_linker.png")} title="Selección de Kubi por Bluetooth" />
+export const firmwareSteps: LessonStep[] = [
+  {
+    title: "Dale vida a Kubi",
+    body: <><LoadMethod current="firmware" /><Flasher /></>,
+  },
+  {
+    title: "Controla a Kubi por Bluetooth",
+    intro: "Con el programa cargado, maneja a Kubi sin cable desde el navegador.",
+    body: (
+      <div className={s.split}>
+        <div>
+        <p style={{ marginBlock: "0 18px" }}><a className={ui.btnPrimary} href={controller} target="_blank" rel="noopener noreferrer">Abrir el controlador de Kubi</a></p>
+        <ol className={ui.numbered}>
+          <li>Abre el controlador en Google Chrome, con Kubi encendido.</li>
+          <li>Conéctate y elige el dispositivo cuyo nombre empieza por <strong>KUBI_</strong>, el mismo que aparece en la pantalla.</li>
+          <li>Activa expresiones o prueba el modo automático: inclina a Kubi para que reaccione con el BMI270.</li>
+          <li>Envía un mensaje, sincroniza la hora o inicia el temporizador Pomodoro.</li>
+        </ol>
+        </div>
+        <div>
+        <div className={ui.gallery}>
+          <ExpandableImage src={kubiAsset("firmware/web_bluetooth.png")} title="Interfaz del controlador Web Bluetooth" />
+          <ExpandableImage src={kubiAsset("firmware/web_bluetooth_linker.png")} title="Selección de Kubi por Bluetooth" />
+        </div>
+        <aside className={ui.tip}>
+          <strong>¿Quieres modificar el programa?</strong>
+          <p>Kubi ya funciona. Para cambiar su código, sigue la guía de <a href="#kubi/configuracion">Arduino IDE</a>.</p>
+        </aside>
+        <p>Consulta también la <a href={library}>biblioteca DevLab_BL</a> y la <a href={kubiAsset("referencia.pdf")}>referencia técnica de Kubi (PDF)</a>.</p>
+        </div>
       </div>
-      <p>Consulta también la <a href={kubiAsset("referencia.pdf")}>referencia técnica de Kubi (PDF)</a>.</p>
-      <a href="#kubi/ejemplos">← Volver a las pruebas</a>
-    </>
-  );
-}
+    ),
+  },
+];

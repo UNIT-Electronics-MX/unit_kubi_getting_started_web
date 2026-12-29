@@ -6,16 +6,15 @@ import { KitOverview, PartsBench, PartDetail, partLink, useInventory } from "./P
 import { useEffect, useRef, useState } from "react";
 import { Viewer3D } from "./Viewer3D";
 import { ExpandableImage } from "@/ui/ExpandableImage";
-import { Connections, Firmware, setupSteps } from "./KubiDocs";
+import { Connections, firmwareSteps, setupSteps } from "./KubiDocs";
 import { exampleSteps } from "./Examples";
-import { fullClip, parts, kubiAsset, repository, steps } from "./content";
+import { controller, fullClip, parts, kubiAsset, repository, steps } from "./content";
 import s from "./Kubi.module.css";
 
 const navigation = [
   { id: "componentes", label: "Piezas" },
   { id: "armado", label: "Armado" },
-  { id: "configuracion", label: "Arduino" },
-  { id: "ejemplos", label: "Pruebas" },
+  { id: "firmware", label: "Cargar" },
 ] as const;
 
 // Divide la instrucción en acciones cortas sin cortar medidas como «M1.2» o «3.7 V».
@@ -30,18 +29,20 @@ const wiringViews = {
 type WiringView = keyof typeof wiringViews;
 const wiringViewOrder: WiringView[] = ["general", "qwiic", "battery"];
 
-// Etapas que se recorren paso a paso fuera del armado, con su salida y su llegada.
+// Lecciones paso a paso, con su salida y su llegada. Arduino IDE es la otra forma de completar la etapa Cargar; las pruebas son un extra.
 const lessons: Record<string, { stage: string; steps: LessonStep[]; back: { href: string; label: string }; next: { href: string; label: string } }> = {
-  configuracion: { stage: "Arduino", steps: setupSteps,
-    back: { href: stepLink(10), label: "← Volver al cierre" }, next: { href: "#kubi/ejemplos", label: "Probar pantalla y sensor →" } },
-  ejemplos: { stage: "Pruebas", steps: exampleSteps,
-    back: { href: "#kubi/configuracion/2", label: "← Configurar Arduino" }, next: { href: "#kubi/firmware", label: "Cargar el programa de Kubi →" } },
+  configuracion: { stage: "Cargar con Arduino IDE", steps: setupSteps,
+    back: { href: stepLink(10), label: "← Volver al cierre" }, next: { href: "#kubi/firmware/2", label: "Controlar por Bluetooth →" } },
+  ejemplos: { stage: "Extra · Pruebas", steps: exampleSteps,
+    back: { href: `#kubi/configuracion/${setupSteps.length}`, label: "← Volver a Arduino" }, next: { href: "#kubi/firmware", label: "Volver a cargar Kubi →" } },
+  firmware: { stage: "Cargar", steps: firmwareSteps,
+    back: { href: stepLink(10), label: "← Volver al cierre" }, next: { href: "#kubi/componentes", label: "Terminar ✓" } },
 };
 
 function readLocation() {
   const [kit, section, number, view] = window.location.hash.slice(1).split("/");
   const page = kit === "kubi"
-    ? (section === "conexiones" || section === "firmware" ? section : navigation.find(({ id }) => id === section)?.id)
+    ? (section === "conexiones" || section === "configuracion" || section === "ejemplos" ? section : navigation.find(({ id }) => id === section)?.id)
     : undefined;
   const lesson = page ? lessons[page] : undefined;
   const sub = Number(number);
@@ -77,17 +78,20 @@ export function KubiApp() {
     window.scrollTo({ top: 0, behavior: "instant" });
     root.current?.querySelector("h1")?.focus({ preventScroll: true });
   }, [page, step, sub, part]);
-  const activeStage = page === "firmware" ? "ejemplos" : page;
+  const activeStage = page === "configuracion" || page === "ejemplos" ? "firmware" : page;
   const workshop = page === "armado" || page === "componentes";
   const lesson = lessons[page];
 
   return (
-    <div ref={root} className={ui.app} data-fixed={workshop || undefined}>
+    <div ref={root} className={lesson ? `${ui.app} ${s.screen}` : ui.app} data-fixed={workshop || undefined}>
       <Topbar logo={kubiAsset("unit-logo.png")} home="#kubi/componentes" name={["Kubi", "Desk Pet"]} navLabel="Recorrido de Kubi"
+        action={<a className={ui.pill} href={controller} target="_blank" rel="noopener noreferrer" aria-label="Abrir la app de Kubi">App <span aria-hidden="true">↗</span></a>}
         stages={navigation.map(({ id, label }) => ({
           id, label, href: id === "armado" ? stepLink(lastStep) : `#kubi/${id}`, current: activeStage === id,
         }))}
         resources={[
+          { label: "Cargar con Arduino IDE", href: "#kubi/configuracion", current: page === "configuracion" },
+          { label: "Pruebas de pantalla y sensor", href: "#kubi/ejemplos", current: page === "ejemplos" },
           { label: "Cableado y pines", href: "#kubi/conexiones", current: page === "conexiones" },
           { label: "Repositorio", href: repository },
           { label: "Manual PDF", href: kubiAsset("referencia.pdf") },
@@ -97,8 +101,8 @@ export function KubiApp() {
         : (
         <main className={ui.docs}>
           <article className={ui.article} data-numbered>
-            <p className={ui.eyebrow}>{page === "conexiones" ? "Recursos · Cableado" : "Extra · Programa final"}</p>
-            {page === "conexiones" ? <Connections /> : <Firmware />}
+            <p className={ui.eyebrow}>Recursos · Cableado</p>
+            <Connections />
           </article>
         </main>
       )}
@@ -197,6 +201,12 @@ function Assembly({ step, part, overview }: { overview: boolean; step: (typeof s
                 {part.perStep ?? part.quantity} × {part.label}
               </a></li>)}</ul>
             </div>
+            {step.number === steps.length && (
+              <aside className={ui.tip}>
+                <strong>¿Tu Kubi ya tiene su programa?</strong>
+                <p>Contrólalo por Bluetooth desde la <a href={controller} target="_blank" rel="noopener noreferrer">app de Kubi</a>. Si es la primera vez, continúa con la carga.</p>
+              </aside>
+            )}
             {step.number === 7 && (
               <aside className={s.wiringNote}>
                 <h2 className={ui.sectionLabel}>Vistas del cableado</h2>
@@ -229,8 +239,8 @@ function Assembly({ step, part, overview }: { overview: boolean; step: (typeof s
             <a className={ui.btnGhost} href={step.number === 1 ? "#kubi/componentes" : stepLink(step.number - 1)}>
               {step.number === 1 ? "← Piezas" : "← Atrás"}
             </a>
-            <a className={ui.btnPrimary} href={step.number === steps.length ? "#kubi/configuracion" : stepLink(step.number + 1)}>
-              {step.number === steps.length ? "Configurar Arduino →" : step.number === 7 ? "Colocar la carcasa →" : "Siguiente →"}
+            <a className={ui.btnPrimary} href={step.number === steps.length ? "#kubi/firmware" : stepLink(step.number + 1)}>
+              {step.number === steps.length ? "Cargar Kubi →" : step.number === 7 ? "Colocar la carcasa →" : "Siguiente →"}
             </a>
           </nav>
       ) : part ? (

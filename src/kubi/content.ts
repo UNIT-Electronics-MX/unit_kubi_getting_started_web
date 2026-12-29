@@ -12,9 +12,9 @@ const instructions = [
   "Con el sensor desconectado, se recomienda unir con una gota de estaño los dos contactos del puente SB2, marcado «I²C Pull ups», para activar las resistencias pull-up de SDA y SCL. Orienta el BMI270 como aparece en las imágenes y fíjalo al soporte del sensor con dos tornillos M2 × 5 mm.",
   "Acopla el soporte del sensor al soporte de batería y une los puntos de contacto de ambos soportes con el cautín.",
   "Desliza la batería LiPo de 3.7 V y 400 mAh dentro del soporte de batería. Deja el conector accesible para el cableado.",
-  "Fija la Pulsar al soporte de batería con dos tornillos M2 × 5 mm. Conecta un cable QWIIC de la Pulsar al expansor de la pantalla y otro del expansor al BMI270. Verifica la polaridad y enchufa la LiPo al conector PH 2.0 de la Pulsar.",
-  "Introduce el conjunto electrónico en la carcasa frontal. Alinea la pantalla con la abertura y acomoda los cables QWIIC y el de la batería dentro de la carcasa.",
-  "Inserta las dos piezas laterales en los costados de la carcasa frontal para fijar la estructura.",
+  "Coloca la Pulsar en el soporte de batería y alinea los orificios, todavía sin tornillos. Conecta un cable QWIIC de la Pulsar al expansor de la pantalla y otro del expansor al BMI270. Verifica la polaridad y enchufa la LiPo al conector PH 2.0 de la Pulsar.",
+  "Introduce el conjunto electrónico en la carcasa frontal. Alinea la pantalla con la abertura y acomoda los cables QWIIC y el de la batería dentro de la carcasa. Con la carcasa ya colocada sobre los soportes, fija la Pulsar con dos tornillos M2 × 5 mm.",
+  "Desde la parte trasera abierta, desliza una pieza lateral en la ranura interior de cada costado de la carcasa frontal. Empújalas hacia el frente hasta que queden firmes; no entran por fuera de la carcasa. Una parte de cada pieza debe sobresalir por detrás para encajar en la tapa trasera.",
   "Coloca la tapa trasera y comprueba que los cables queden libres.",
 ];
 
@@ -25,8 +25,8 @@ const titles = [
   "Monta el BMI270 en su soporte",
   "Une los soportes de sensor y batería",
   "Inserta la batería",
-  "Fija y conecta la Pulsar",
-  "Inserta la electrónica en la carcasa",
+  "Coloca y conecta la Pulsar",
+  "Inserta la electrónica y fija la Pulsar",
   "Coloca las dos piezas laterales",
   "Cierra la carcasa",
 ];
@@ -48,7 +48,7 @@ export const parts: Part[] = [
   {
     id: "pulsar", name: "UNIT Pulsar ESP32-H2", label: "Pulsar ESP32-H2", quantity: 1,
     role: "El cerebro de Kubi: ejecuta el programa, lee el sensor, dibuja en la pantalla y carga la batería por USB-C.",
-    image: kubiAsset("bom/pulsar.png"), specs: [["Chip", "ESP32-H2"], ["Puerto", "USB-C"]], steps: [2, 7],
+    image: kubiAsset("bom/pulsar.png"), specs: [["Chip", "ESP32-H2"], ["Puerto", "USB-C"]], steps: [2, 7, 8],
   },
   {
     id: "battery", name: "Batería LiPo de 3.7 V y 400 mAh", label: "Batería LiPo", quantity: 1,
@@ -87,8 +87,8 @@ export const parts: Part[] = [
   },
   {
     id: "screw-m2x5", name: "Tornillos M2 × 5 mm para el sensor y la Pulsar", label: "Tornillos M2 × 5 mm", quantity: 4, perStep: 2,
-    role: "Fijan el BMI270 a su soporte y la Pulsar al soporte de batería.",
-    image: kubiAsset("bom/screw-m2x5.png"), specs: [["Medida", "M2 × 5 mm"]], steps: [4, 7],
+    role: "Fijan el BMI270 a su soporte y, con la carcasa frontal ya colocada, la Pulsar al soporte de batería.",
+    image: kubiAsset("bom/screw-m2x5.png"), specs: [["Medida", "M2 × 5 mm"]], steps: [4, 8],
   },
   {
     id: "Front", name: "Carcasa frontal", label: "Carcasa frontal", quantity: 1,
@@ -117,7 +117,7 @@ export const parts: Part[] = [
   },
   {
     id: "MergePiece", name: "Pieza lateral", label: "Pieza lateral", quantity: 2,
-    role: "Se insertan en los costados de la carcasa frontal para fijar la estructura.",
+    role: "Se deslizan desde atrás en las ranuras interiores de la carcasa frontal y la unen con la tapa trasera.",
     image: kubiAsset("bom/mergepiece.png"), file: "MergePiece.stl", specs: [["En el kit", "Sí"]], steps: [9],
   },
 ];

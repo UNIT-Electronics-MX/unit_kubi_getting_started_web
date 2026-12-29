@@ -40,3 +40,44 @@
 @media (min-width: 900px) {
   .exampleSplit { grid-template-columns: minmax(240px, 340px) minmax(0, 1fr); gap: 24px; }
 }
+.methods { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 10px; margin-block-end: 14px; }
+.methods a {
+  display: grid; gap: 2px; padding: 14px 18px; border: 2px solid var(--card-border); border-radius: 14px;
+  background: var(--surface); color: var(--ink); text-decoration: none;
+}
+.methods a:hover { border-color: var(--warm-line); background: var(--tile); }
+.methods a[aria-current] { border-color: var(--accent); background: var(--accent-soft); }
+.methods span { color: var(--muted); font-size: .875rem; }
+.split { display: grid; gap: 18px; }
+.split > div { min-inline-size: 0; }
+
+/* En computadora, cada lección cabe en la ventana: cabecera en una línea, columnas y pie siempre a la vista. */
+@media (min-width: 980px) and (min-height: 560px) {
+  .screen { display: grid; grid-template-rows: auto minmax(0, 1fr); block-size: 100dvh; }
+  .screen main { display: grid; align-items: start; min-block-size: 0; padding-block: 12px; }
+  .screen main > article { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; inline-size: 100%; max-block-size: 100%; min-block-size: 0; }
+  .screen article > header { display: grid; grid-template-columns: minmax(0, 1fr) 220px; align-items: center; gap: 24px; padding: 10px 28px; }
+  .screen article > header > div { align-items: center; }
+  .screen article > header > div > span { inline-size: 46px; block-size: 46px; border-radius: 13px; font-size: 1.15rem; }
+  .screen article > header > ol { margin: 0; }
+  .screen article h1 { margin: 0; font-size: 1.5rem; }
+  .screen article > header + div { min-block-size: 0; overflow: auto; padding: 14px 28px; }
+  .screen article > header + div > p[class] { max-inline-size: none; margin-block: 0 12px; font-size: 1rem; line-height: 1.4; }
+  .screen article > nav { padding: 9px 28px; }
+  .screen article ol[class] { gap: 8px; }
+  .screen article aside { margin-block: 10px; padding-block: 9px; font-size: .92rem; }
+  .screen article pre { max-block-size: max(200px, calc(100dvh - 370px)); }
+  .screen .split h2 ~ pre { max-block-size: max(180px, calc(100dvh - 400px)); }
+  .methods a { padding: 8px 16px; }
+  .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 24px; }
+  .split ol { margin-block: 0 12px; font-size: .95rem; }
+  .split ol li { padding-block: 9px; line-height: 1.45; }
+  .split ol li::before { inset-block-start: 7px; }
+  .screen .split > div > div { margin-block: 0 10px; padding-block-start: 0; border: 0; }
+  .screen .split > div > :last-child { margin-block-end: 0; }
+  .screen .split h2 { margin-block: 0 8px; }
+  .split h2 ~ pre { margin-block-end: 10px; }
+  .split img { block-size: calc(100dvh - 330px); max-block-size: 460px; aspect-ratio: auto; }
+  .split > div:has(aside) img { block-size: max(130px, calc(100dvh - 490px)); }
+  .split > div:first-child:has(img) img { block-size: max(90px, calc(100dvh - 590px)); max-block-size: 300px; }
+}

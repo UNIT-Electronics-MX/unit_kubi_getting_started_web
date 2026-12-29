@@ -374,7 +374,7 @@
 }
 @media (max-width: 759px) {
   .topbar { grid-template-columns: 1fr auto; gap: 8px; padding-block: 8px; }
-  .overviewNav { position: relative; grid-row: 2; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .overviewNav { position: relative; grid-row: 2; grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
   .overviewNav > * + *::before { display: none; }
   .overviewNav > .menu { position: static; }
   .stageLink { justify-content: center; gap: 5px; padding: 4px; line-height: 1.15; white-space: normal; }
